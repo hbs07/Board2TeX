@@ -1,7 +1,7 @@
 # 答辩代码清单 · D（李若宸 · 应用与评估）
 
 > 你负责：编辑/校对、行页合并与撤销、笔记库、评估指标。
-> 答辩目标：能解释「识别结果怎么变成用户满意的文档」「怎么量化效果」。
+> 答辩目标：能解释**识别结果怎么变成用户满意的文档**，以及**怎么量化效果**。
 
 ---
 
@@ -21,61 +21,128 @@ Block = {"order": int, "type": "text"|"formula", "content": str,
 
 ---
 
-## 1. 你必懂的代码
+## 1. 代码地图（按这个顺序读）
 
-| 文件 | 关键函数 | 要能讲清 |
+| 顺序 | 文件 | 看什么 |
 |---|---|---|
-| `gui/main_window.py`（编辑区） | `show_blocks` / `_on_block_edited` / `_move_block` / `_merge_row` / `_merge_page` / `_split_page` / `_undo` | 一行一个输入框、改动写回、页大小变化、撤销栈 |
-| `gui/main_window.py`（导出） | `on_export_tex` / `on_export_pdf` / `_rebuild_tex` | 导出前必须重建 tex |
-| `vault/db.py` | `init_db` / `create_note` / `append_to_note` / `get_note` / `delete_note` | 表结构、追加分隔符、更新时间 |
-| `gui/notes_dialog.py` | `NotesDialog` | 新建/预览/删除笔记 |
-| `eval/metrics.py` | `cer` / `formula_exact` / `usable_rate` | 编辑距离、公式归一化、人工可用率 |
-| `eval/run_eval.py` | `evaluate_board` / `summarize` / `write_report` | 自动指标怎么算、报告怎么生成 |
-
-### 不需要逐行讲
-
-- 图像增强/切行（B 主讲）；
-- 识别引擎内部（C 主讲）。
+| 1 | `gui/main_window.py` 编辑区 | `show_blocks` / `_on_block_edited` |
+| 2 | 同文件结构操作 | `_move_block` / `_merge_row` / `_merge_page` / `_split_page` / `_undo` |
+| 3 | `vault/db.py` | 笔记表与追加 |
+| 4 | `gui/notes_dialog.py` | 新建/预览/删除 |
+| 5 | `eval/metrics.py` | CER / 公式匹配 / 可用率 |
+| 6 | `eval/run_eval.py` | 评估流程与报告 |
 
 ---
 
-## 2. 要能回答
+## 2. 核心逻辑走读
 
-1. **编辑后为什么导出的是新内容？**
-   输入框 `textChanged` → 写回 `block["latex"]`；导出前 `_rebuild_tex()` 用 blocks 重建正文。
-2. **行合并怎么影响分页？**
-   合并行只在源页少一行；跨页时目标页行数不变，源页 -1，空页自动清理。
-3. **页合并怎么实现？**
-   两页大小相加、去掉 `\newpage`，页标签合并显示。
-4. **任意分页怎么实现？**
-   `split_page_at`：在某行处把所在页大小一分为二；页首行不能分页。
-5. **撤销为什么会在改文字后失效？**
-   快照包含整份 blocks；打字后再恢复会丢改动，所以编辑/移动/排序后清空撤销栈。
-6. **笔记怎么存？**
-   `notes(id,title,body,created_at,updated_at)`；body 只存正文，追加时用 `\newpage` 连接。
-7. **评估口径？**
-   合成板书：行数/分类/CER/公式匹配；实拍：人工记录改动次数算可用率。两者不能混着报。
+### 2.1 编辑区渲染
 
----
+`show_blocks()`：
 
-## 3. 三个必须现场讲的函数
+1. 清空旧控件与 `block_edits`；
+2. 按 `_page_sizes` 插页标题（`Page N · name`）；
+3. 每行一个 `QFrame`：序号、类型徽章、置信度、输入框、`↑ ↓ M P`；
+4. 输入框 `textChanged` → `_on_block_edited(order, text)`；
+5. 低置信度判断：
+   - 文字：`0 < conf < 0.85`；
+   - 公式：空结果或花括号不配对（pix2tex 置信度固定 0.8，不能当依据）。
 
-| 函数 | 一句话讲法 |
+### 2.2 改动写回与重建
+
+```python
+def _on_block_edited(self, order, text):
+    self._clear_undo()          # 文本改动后旧合并快照不再安全
+    for b in self.doc["blocks"]:
+        if b["order"] == order:
+            b["latex"] = text
+            break
+    self._rebuild_tex()
+    self.preview_pane.schedule(self.doc["tex_source"])
+```
+
+`_rebuild_tex()`：按 `_page_sizes` 分段 → `build_body` → 每段之间 `\newpage` → 套模板。
+
+### 2.3 结构操作与页大小
+
+| 操作 | 函数 | 对 `page_sizes` 的影响 |
+|---|---|---|
+| 行上移/下移 | `move_block` | 跨页时源页 -1、目标页 +1 |
+| 两行合并 | `merge_row` | 源页 -1；跨页时目标页不变；空页清理 |
+| 两页合并 | `merge_page` | 两页大小相加，删掉一页 |
+| 任意分页 | `split_page_at` | 所在页拆成 `[offset, size-offset]` |
+| 整页重排 | `reorder_pages` | 页大小跟着页走 |
+
+**撤销**：操作前把 `(blocks, page_sizes, page_labels)` 压栈（最多 20 步）；
+文本编辑、行移动、页排序、重新识别会清空栈，避免恢复到旧文本。
+
+### 2.4 导出
+
+`on_export_tex` / `on_export_pdf` 都先：
+
+```python
+self._rebuild_tex()      # 把编辑后的 blocks 重新写进 doc["tex_source"]
+```
+
+PDF 再走 `compile_pdf`（xelatex，带日志路径错误处理）。
+
+### 2.5 笔记库（`vault/db.py`）
+
+```sql
+notes(id, title, body, created_at, updated_at)
+```
+
+- `body` 只存 LaTeX 正文（不含模板头）；
+- `append_to_note`：`old.rstrip() + "\n\n\\newpage\n\n" + new.lstrip()`，
+  并刷新 `updated_at`；
+- 「Save to Note」：选择已有笔记或新建 → 追加当前正文；
+- 「Notes」：新建、预览（套模板编译）、删除。
+
+### 2.6 评估（`eval/`）
+
+| 指标 | 做法 |
 |---|---|
-| `db.append_to_note` | “把本次正文追加到笔记末尾，用 `\newpage` 分隔，并刷新更新时间。” |
-| `MainWindow._on_block_edited` | “输入框一改就写回 block，重建 tex，并触发防抖预览。” |
-| `metrics.cer` | “编辑距离 ÷ 参考长度；越低越好，空格差异先归一化。” |
+| 文字 CER | 编辑距离 ÷ 参考长度，空格先归一化 |
+| 公式完全匹配 | 去 `\left/\right`、`\,`、花括号、别名后比较 |
+| 公式相似度 | `1 - CER`（归一化后） |
+| 人工可用率 | `edits <= 3` 的样本占比 |
+
+`run_eval.py`：逐图 `pipeline` → 按 order 对比 → 汇总 → `data/eval/report.md`。
+**口径**：合成集验证算法链路；实拍用 `--mode manual`，两者不能混报。
 
 ---
 
-## 4. 与 C / A 的接口
+## 3. 要能回答
 
-- 你消费 C 的 `Block`；改的是 `latex` 字段，不动结构；
-- 预览/编译由 A 的 `preview` / `exporter` 提供，你只负责“什么时候调用”。
+1. **编辑后为什么导出的是新内容？** `textChanged` 写回 + 导出前 `_rebuild_tex()`。
+2. **行合并怎么影响分页？** 源页 -1；跨页时目标页行数不变；空页清理。
+3. **页合并怎么实现？** 页大小相加、去掉 `\newpage`、标签合并。
+4. **任意分页？** `split_page_at` 把所在页一分为二；页首无效。
+5. **撤销为什么会在改文字后失效？** 快照含整份 blocks，改字后恢复会丢改动。
+6. **笔记怎么追加？** body 用 `\newpage` 连接，更新时间刷新。
+7. **CER 怎么算？** 编辑距离/参考长度；先合并空白。
+8. **为什么公式不能只看置信度？** pix2tex 不输出真实置信度，固定 0.8。
 
 ---
 
-## 5. 验证命令
+## 4. 三个必须现场讲的函数
+
+| 函数 | 一句话 |
+|---|---|
+| `db.append_to_note` | “把正文追加到笔记末尾，用 `\newpage` 分隔并刷新时间。” |
+| `MainWindow._on_block_edited` | “输入框一改就写回 block、重建 tex、触发防抖预览。” |
+| `metrics.cer` | “编辑距离 ÷ 参考长度，空格先归一化。” |
+
+---
+
+## 5. 接口边界
+
+- 你消费 C 的 `Block`；只改 `latex`，不动结构；
+- 预览/编译由 A 的 `preview` / `exporter` 提供，你只决定“何时调用”。
+
+---
+
+## 6. 现场验证
 
 ```powershell
 python -m pytest -q -k notes
@@ -83,12 +150,23 @@ python tools/make_eval_assets.py
 python -m eval.run_eval
 ```
 
-评估报告在 `data/eval/report.md`；快照在 `docs/03-report/Board2TeX_评估报告.md`。
+评估报告：`data/eval/report.md`；快照：`docs/03-report/Board2TeX_评估报告.md`。
 
 ---
 
-## 6. 可能追问
+## 7. 可能追问
 
-- **为什么用 SQLite？** 单机、零配置、Python 标准库自带；笔记量级不需要服务端。
-- **CER 以外还看什么？** 行数是否正确、分类是否正确、公式完全匹配率；单看 CER 会掩盖切分问题。
-- **低置信度标红规则？** 文字看置信度（<0.85）；公式看空结果/括号不配对（pix2tex 不给真实置信度）。
+- **为什么用 SQLite？** 单机零配置、标准库自带；笔记量级不需要服务端。
+- **CER 之外还看什么？** 行数、分类准确率、公式完全匹配；单看 CER 会掩盖切分问题。
+- **低置信度标红规则？** 文字看置信度；公式看空结果/括号配对。
+- **合并/分页为什么不用重识别？** 只改结构，Block 内容不变，重建 tex 即可。
+
+---
+
+## 8. 60 秒自检
+
+- [ ] 能画出“渲染 → 编辑 → 重建 → 预览/导出”的闭环；
+- [ ] 能说清 `page_sizes` 在四种结构操作下怎么变；
+- [ ] 能解释撤销栈为什么会被清空；
+- [ ] 能背出笔记表结构与追加分隔符；
+- [ ] 能解释 CER 与人工可用率的区别。

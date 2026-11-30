@@ -1,23 +1,24 @@
 # 答辩代码清单 · A（胡秉善 · 组长）
 
 > 你负责：图像入口、集成、GUI 框架、PDF 编译、项目管理。
-> 答辩目标：能讲清整条链路，重点解释「模块怎么接起来」「预览/导出为什么这样做」。
+> 答辩目标：能讲清**整条链路怎么接起来**，以及**预览/导出为什么这样做**。
+> 界面按钮已改为英文为主（Import / Recognize / Export…），文档里用英文名。
 
 ---
 
 ## 0. 先懂这些（所有人共用）
 
-### 数据流
+### 0.1 一条数据流
 
 ```
 照片路径
-  → load_image/preprocess        得到 pre  = {"binary": 二值图, "bgr": 彩色图}
-  → analyze_layout(pre["binary"]) 得到 regions = [Region, ...]
-  → compose_document(regions)     得到 doc  = {"blocks": [...], "tex_source": "..."}
-  → export_tex / compile_pdf      得到 .tex / .pdf
+  → preprocess(path)              pre  = {"binary": 二值图, "bgr": 彩色图}
+  → analyze_layout(pre["binary"]) regions = [Region, ...]
+  → compose_document(regions)     doc  = {"blocks": [...], "tex_source": "..."}
+  → export_tex / compile_pdf      .tex / .pdf
 ```
 
-`main.py`:
+`main.py`：
 
 ```python
 def pipeline(image_path):
@@ -27,97 +28,189 @@ def pipeline(image_path):
     return pre, regions, doc
 ```
 
-### 三个冻结结构
+### 0.2 三个冻结结构
 
 ```python
-Region = {"bbox": (x, y, w, h), "type": "text"|"formula",
-          "order": int, "image": ndarray, "confidence": float}
+Region   = {"bbox": (x, y, w, h), "type": "text"|"formula",
+            "order": int, "image": ndarray, "confidence": float}
 
-Block  = {"order": int, "type": str, "content": str,
-          "latex": str, "confidence": float, "bbox": (x, y, w, h)}
+Block    = {"order": int, "type": str, "content": str,
+            "latex": str, "confidence": float, "bbox": (x, y, w, h)}
 
 Document = {"blocks": [Block, ...], "tex_source": str}
 ```
 
-### 两条识别链路
+**为什么冻结**：模块之间只认这三个结构；换算法不改下游；测试能守住字段。
 
-| 链路 | 入口 | 适用 |
-|---|---|---|
-| 本地 | `MainWindow.on_run` → `pipeline` | 印刷体/工整板书 |
-| AI | `MainWindow.on_ai_recognize` → `_ai_recognize_paths` | 手写/双栏/真实照片 |
+### 0.3 两条识别链路
 
-两条链路最终都产出同一个 `Document`，所以编辑、预览、导出、笔记全部复用。
+| 链路 | 入口 | 适用 | 依赖 |
+|---|---|---|---|
+| 本地 | `on_run` → `pipeline` | 印刷体/工整板书 | OpenCV + PaddleOCR + pix2tex |
+| AI | `on_ai_recognize` → `_ai_recognize_paths` | 手写/双栏/真实照片 | 视觉大模型 API |
 
----
-
-## 1. 你必懂的代码
-
-| 文件 | 关键函数 | 要能讲清 |
-|---|---|---|
-| `main.py` | `pipeline` | 三次函数接力的顺序、每步的数据结构 |
-| `preprocess/pipeline.py` | `load_image` / `preprocess` / `_decode_image` | 缩放上限、中文路径兼容、四步增强调用顺序 |
-| `gui/main_window.py` | `on_import` / `on_recognize` / `on_ai_recognize` / `_on_block_edited` / `_rebuild_tex` | 四个状态变量、按钮如何改状态、编辑后为什么能导出新内容 |
-| `gui/exporter.py` | `compile_pdf` / `export_tex` / `run_hidden` | 正斜杠路径、`check=False`、不 import PyQt5、隐藏控制台 |
-| `gui/preview.py` / `gui/preview_pane.py` | `export_preview_pdf` / `render_pdf_pages` / `PreviewPane` | 编译预览链路、pdflatex 提速、后台线程与防抖 |
-| `tests/` + `pytest.ini` | 契约测试 / 验收测试 | 如何用测试守住接口、slow 标记的意义 |
-
-### 不需要逐行讲
-
-- `gui/style.py` 的 QSS 细节（知道“主题集中管理”即可）；
-- `gui/order_dialog.py` 的拖拽实现（知道“按页重排”即可）；
-- `eval/` 的具体指标算法（D 主讲）。
+两条最后都产出 `Document`，所以编辑、预览、导出、笔记全部复用。
 
 ---
 
-## 2. 要能回答
+## 1. 你负责的代码地图（按这个顺序读）
+
+| 顺序 | 文件 | 先看什么 |
+|---|---|---|
+| 1 | `main.py` | `pipeline()` 与命令行入口 |
+| 2 | `preprocess/pipeline.py` | `load_image` / `preprocess` / `_decode_image` |
+| 3 | `layout/pipeline.py`、`compose/builder.py` | 只记对外函数（接口） |
+| 4 | `gui/main_window.py` | 状态变量 + 各按钮槽函数 |
+| 5 | `gui/exporter.py` | `compile_pdf` / `export_tex` |
+| 6 | `gui/preview.py`、`gui/preview_pane.py` | 编译预览与后台线程 |
+| 7 | `tests/`、`pytest.ini` | 契约测试与验收测试 |
+
+其它模块知道“输入输出”即可，细节由 B/C/D 负责。
+
+---
+
+## 2. 核心函数走读
+
+### 2.1 `preprocess.load_image`
+
+```python
+if not os.path.exists(path):
+    raise FileNotFoundError(path)
+img = cv2.imdecode(np.fromfile(path, dtype=np.uint8), cv2.IMREAD_COLOR)
+h, w = img.shape[:2]
+scale = MAX_SIDE / max(h, w)
+if scale < 1:
+    img = cv2.resize(img, (int(w * scale), int(h * scale)))
+```
+
+要讲清：
+
+1. **为什么不用 `cv2.imread`**：Windows 上它走 ANSI 路径，中文文件名直接返回 `None`；
+2. **为什么只缩不放**：放大只会更糊；
+3. `MAX_SIDE=1600` 控制 CPU 推理时间。
+
+### 2.2 GUI 的四个状态
+
+```python
+self.image_paths: list[str]        # 导入的图片
+self.pre / self.regions / self.doc # 识别结果
+self._page_sizes: list[int]        # 每页多少 Block
+self._page_labels: list[str]       # 页标题
+```
+
+**按钮本质都是在改这些状态**：
+
+```
+Import/Add → image_paths
+Recognize  → pre/regions/doc（或 AI 直接给 doc）
+编辑/合并  → doc["blocks"] + page_sizes
+Export     → 读 doc
+```
+
+### 2.3 `on_recognize`：一个按钮两条链路
+
+```python
+from recog import vlm
+if vlm.is_configured():
+    self.on_ai_recognize()
+else:
+    self.on_run()
+```
+
+- AI：`_ai_recognize_paths` → 预处理 → `vlm.transcribe_array` → 直接得到 Block；
+- 本地：`_recognize_paths` → `pipeline(path)`。
+
+### 2.4 编辑后为什么导出的是新内容
+
+```
+QLineEdit.textChanged
+  → _on_block_edited(order, text)   # 写回 block["latex"]
+  → _rebuild_tex()                  # 用整个 blocks 重新 build_body
+  → preview_pane.schedule(tex)      # 防抖 300ms 后重编
+```
+
+导出前 `on_export_tex` / `on_export_pdf` 都会再调一次 `_rebuild_tex()`。
+
+### 2.5 实时预览（重点）
+
+- `PreviewPane.schedule()`：停止输入 300ms 后才编译；
+- `QThreadPool` 跑 `_CompileTask`：`pdflatex` 编译 → `pdftoppm` 转 PNG；
+- **代际号**：只显示最新一次结果，旧结果丢弃；
+- **DPR**：渲染宽 = 逻辑宽 × `devicePixelRatio`，否则 200% 缩放屏上会糊；
+- 拖动分隔条时先缩放缓存，停手 350ms 后按新宽度重渲染（1:1）。
+
+### 2.6 `compile_pdf` 的三个细节
+
+```python
+run_hidden([engine, "-interaction=nonstopmode",
+            "-output-directory", out_arg, tex_arg],
+           check=False, ...)
+```
+
+1. 路径 `\` 转 `/`：TeX 把 `\r` 当控制符；
+2. `nonstopmode`：出错不等人敲键盘；
+3. `check=False` + 检查 PDF 是否存在：xelatex 经常“带警告跑完”；
+4. `run_hidden`：`pythonw` 下不弹黑框。
+
+---
+
+## 3. 要能回答
 
 1. **为什么 `pipeline()` 只返回三个结构？**
-   模块解耦：上游换算法、下游不用改；测试只校验结构。
+   模块解耦；测试只校验结构；换算法不改下游。
 2. **为什么 `gui/exporter.py` 不 import PyQt5？**
-   命令行模式也要编译 PDF；无显示器环境 import PyQt5 会崩。
+   命令行模式也要编译 PDF；无显示器环境 import Qt 会崩。
 3. **预览为什么 pdflatex、导出为什么 xelatex？**
-   预览要快（0.6s vs 3.2s）；导出要兼容 Unicode/中文。
-4. **实时预览为什么不卡界面？**
-   编译在 `QThreadPool`；300ms 防抖；只显示最新一代结果。
+   预览要快（0.6s vs 3.2s）；导出兼容 Unicode/中文。
+4. **实时预览为什么不会卡界面？**
+   后台线程 + 防抖 + 只显示最新一代结果。
 5. **测试怎么保证接口没被改坏？**
-   `tests/test_contracts.py` 校验字段/类型；改结构会立刻红。
+   `tests/test_contracts.py` 校验字段/类型；改结构立刻红。
 6. **多张板书怎么合并？**
-   `merge_documents` 连续重编号，每张之间 `\newpage`；追加只识别新图（`append_documents`）。
+   `merge_documents` 连续重编号，每张之间 `\newpage`；追加只识别新图。
+7. **为什么 GUI 启动要先 import torch 再 import PyQt5？**
+   Windows 上顺序反了会导致 torch 的 `c10.dll` 初始化失败。
+8. **中文路径为什么以前报“文件不存在”？**
+   `cv2.imread` 不认中文路径，返回 `None` 被当成文件不存在。
 
 ---
 
-## 3. 三个必须现场讲的函数
+## 4. 三个必须现场讲的函数
 
-| 函数 | 一句话讲法 |
+| 函数 | 一句话 |
 |---|---|
 | `main.pipeline` | “全项目唯一一条龙入口：预处理 → 版面 → 识别合成，中间只传三个冻结结构。” |
-| `exporter.compile_pdf` | “转正斜杠避开 TeX 控制符；nonstopmode 防卡死；用 PDF 是否存在判成败。” |
-| `PreviewPane._compile_latest` | “防抖后把当前 tex 丢到后台线程编译，只接受最新一代结果。” |
+| `exporter.compile_pdf` | “转正斜杠、nonstopmode、用 PDF 是否存在判成败；后台启动不弹黑框。” |
+| `PreviewPane._compile_latest` | “防抖后把当前 tex 丢后台线程，只接受最新一代结果。” |
 
 ---
 
-## 4. 演示动线（你负责开场与收尾）
-
-| 动作 | 对应代码 |
-|---|---|
-| 导入照片 | `on_import` → 预处理 → `on_ai_recognize`/`on_run` |
-| 右侧改一行 | `show_blocks` → `_on_block_edited` → `_rebuild_tex` |
-| 实时预览 | `PreviewPane.schedule` → pdflatex → `render_pdf_pages` |
-| 导出 PDF | `_rebuild_tex` → `export_tex` → `compile_pdf` |
-
----
-
-## 5. 验证命令
+## 5. 现场验证
 
 ```powershell
 python main.py assets/test_text.png data/exports
 python -m pytest -q
 ```
 
+期望：5 个区域 / 5 个块；tex + PDF；测试 42 passed。
+
 ---
 
-## 6. 老师可能追问
+## 6. 演示动线（你负责开场与收尾）
 
-- **为什么不用端到端大模型？** 离线可用、成本可控、结果可编辑；手写再切 AI 模式。
-- **系统最难的地方？** 不是单个算法，而是接口冻结 + 两条识别链路 + 编辑后的一致性。
-- **AI 用在哪？** 骨架/文档起草 + 运行时的视觉模型功能；范围在 README「诚信声明」。
+| 动作 | 代码 |
+|---|---|
+| 导入照片 | `on_import` → 预处理 → `on_ai_recognize` / `on_run` |
+| 改一行 | `show_blocks` → `_on_block_edited` → `_rebuild_tex` |
+| 预览 | `PreviewPane.schedule` → pdflatex → `render_pdf_pages` |
+| 导出 | `_rebuild_tex` → `export_tex` → `compile_pdf` |
+
+---
+
+## 7. 60 秒自检
+
+- [ ] 能画出 `pre → regions → doc` 的图；
+- [ ] 能默写三个结构的字段；
+- [ ] 能解释预览为什么用 pdflatex、导出为什么用 xelatex；
+- [ ] 能说出 `_rebuild_tex` 在哪些地方被调用；
+- [ ] 能解释 `run_hidden` 和 DPR 两处工程处理。
