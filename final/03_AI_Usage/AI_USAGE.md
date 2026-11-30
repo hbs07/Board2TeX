@@ -64,23 +64,24 @@ maintained in `docs/03-report/member-guides/代码归属与互审表.md` and che
 | Category | Estimated share | Meaning |
 |---|---|---|
 | AI-generated | **~30%** | produced by AI and used with little or no modification (boilerplate, skeletons, simple wrappers) |
-| AI-assisted | **~65%** | AI drafted or suggested; members reviewed, refactored, debugged and validated before use |
-| Written by members without AI | **~5%** | e.g. original OCR wrapper and parts of the enhancement functions contributed by members |
+| AI-assisted + member-written | **~70%** | AI-assisted drafts that members reviewed, rewrote, debugged and validated, plus code written without AI |
 
-> These are **estimates** from file/line-level provenance review, not exact authorship
-> attribution. Third-party libraries (PaddleOCR, pix2tex, PyQt5, OpenCV) are excluded.
+> The second bucket is intentionally merged (as requested for a compact report), but it
+> **still contains AI-assisted work** — it is not a claim that all of it was written
+> without AI. These are estimates from file/line-level provenance review, not exact
+> authorship attribution; third-party libraries are excluded.
 
 ### 3.2 AI usage by major module
 
-| Module | AI-generated | AI-assisted | Member-written | Details |
-|---|---|---|---|---|
-| `preprocess/` | 40% | 55% | 5% | AI drafted loader/CLAHE/Otsu/crop; member wrote gray/CLAHE parts and reviewed |
-| `layout/` | 35% | 60% | 5% | AI drafted projection/classification; member tuned thresholds on labelled lines |
-| `recog/` | 25% | 70% | 5% | member wrote the original PaddleOCR wrapper; AI drafted formula/postprocess/engine/VLM, member reviewed |
-| `compose/` | 40% | 60% | 0% | AI drafted `build_body`/merge helpers; member verified paragraph and page rules |
-| `gui/` | 30% | 65% | 5% | AI drafted framework/widgets; member implemented editing, notes and verified UX |
-| `vault/`, `eval/` | 35% | 60% | 5% | AI drafted schema/metrics; member verified metrics and report |
-| `tests/`, `tools/` | 45% | 55% | 0% | AI drafted tests/scripts; member ran, fixed and approved |
+| Module | AI-generated | AI-assisted + member-written | Details |
+|---|---|---|---|
+| `preprocess/` | 40% | 60% | AI drafted loader/CLAHE/Otsu/crop; members wrote gray/CLAHE parts, reviewed and validated |
+| `layout/` | 35% | 65% | AI drafted projection/classification; members tuned thresholds on labelled lines |
+| `recog/` | 25% | 75% | members wrote the original PaddleOCR wrapper; AI drafted formula/postprocess/engine/VLM, members reviewed |
+| `compose/` | 40% | 60% | AI drafted `build_body`/merge helpers; members verified paragraph and page rules |
+| `gui/` | 30% | 70% | AI drafted framework/widgets; members implemented editing, notes and verified UX |
+| `vault/`, `eval/` | 35% | 65% | AI drafted schema/metrics; members verified metrics and report |
+| `tests/`, `tools/` | 45% | 55% | AI drafted tests/scripts; members ran, fixed and approved |
 
 Percentages are per module and rounded; the overall estimate is the weighted figure above.
 All AI-assisted code was reviewed and executed by the member responsible and by the
