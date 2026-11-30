@@ -13,7 +13,7 @@
 
 AI was used in two clearly separated ways:
 
-1. **Development assistance** — an AI coding agent helped draft the project skeleton,
+1. **Development assistance** — an AI coding agent helped draft the frameworks for the project skeleton,
    integration code and documentation under the team's direction; members implemented
    the algorithms, debugged, wrote tests and made all technical decisions.
 2. **Runtime feature** — the application optionally calls a vision-language model
@@ -29,7 +29,7 @@ No AI-generated code was merged without human review and execution.
 
 | Tool / model | Where | Purpose |
 |---|---|---|
-| OpenCode AI coding agent (Westlake-hosted Qwen / GLM / DeepSeek) | Development | Draft skeletons, integration code, documentation; review suggestions |
+| OpenCode AI coding agent (Westlake-hosted Qwen / GLM / DeepSeek) | Development | Draft skeleton/integration/documentation frameworks; review suggestions |
 | Westlake HPC `Qwen` (vision, OpenAI-compatible `/chat/completions`) | Runtime (optional) | Whole-board → per-line LaTeX JSON for handwriting / two-column photos |
 
 No other AI services were used. Runtime API credentials are stored locally in
@@ -42,9 +42,9 @@ No other AI services were used. Runtime API credentials are stored locally in
 | Area | AI involvement | Human verification |
 |---|---|---|
 | Module skeletons (signatures, type hints, docstrings, placeholders) | Generated from the lead's design | Lead reviewed, ran imports, handed to owners |
-| Integration code (`main.py`, `preprocess/pipeline.py`, `gui/main_window.py`, `gui/exporter.py`) | Drafted from confirmed design | Lead verified line by line and ran end-to-end |
-| Documentation, slides, speech drafts | Assisted drafting | Team edited and approved |
-| Runtime AI recognition (`recog/vlm.py`) | API call + JSON parsing drafted | Tested on real photos; output editable; fallback to local engines |
+| Integration code (`main.py`, `preprocess/pipeline.py`, `gui/main_window.py`, `gui/exporter.py`) | Drafted the framework from the confirmed design | Lead verified line by line and ran end-to-end |
+| Documentation, slides, speech drafts | Assisted framework drafting | Team edited and approved |
+| Runtime AI recognition (`recog/vlm.py`) | API call + JSON-parsing framework drafted | Tested on real photos; output editable; fallback to local engines |
 
 ### What members did themselves
 
@@ -64,7 +64,7 @@ maintained in `docs/03-report/member-guides/代码归属与互审表.md` and che
 | Category | Estimated share | Meaning |
 |---|---|---|
 | AI-generated | **~30%** | produced by AI and used with little or no modification (boilerplate, skeletons, simple wrappers) |
-| AI-assisted + member-written | **~70%** | AI-assisted drafts that members reviewed, rewrote, debugged and validated, plus code written without AI |
+| AI-assisted + member-written | **~70%** | AI-assisted framework drafts that members reviewed, rewrote, debugged and validated, plus code written without AI |
 
 > The second bucket is merged for a compact report, but it **still contains AI-assisted
 > work** — it is not a claim that all of it was written without AI. Estimates come from
@@ -74,13 +74,13 @@ maintained in `docs/03-report/member-guides/代码归属与互审表.md` and che
 
 | Module | AI-generated | AI-assisted + member-written | Details |
 |---|---|---|---|
-| `preprocess/` | 40% | 60% | AI drafted loader/CLAHE/Otsu/crop; members wrote gray/CLAHE parts, reviewed and validated |
-| `layout/` | 35% | 65% | AI drafted projection/classification; members tuned thresholds on labelled lines |
-| `recog/` | 25% | 75% | members wrote the original PaddleOCR wrapper; AI drafted formula/postprocess/engine/VLM, members reviewed |
-| `compose/` | 40% | 60% | AI drafted `build_body`/merge helpers; members verified paragraph and page rules |
-| `gui/` | 30% | 70% | AI drafted framework/widgets; members implemented editing, notes and verified UX |
-| `vault/`, `eval/` | 35% | 65% | AI drafted schema/metrics; members verified metrics and report |
-| `tests/`, `tools/` | 45% | 55% | AI drafted tests/scripts; members ran, fixed and approved |
+| `preprocess/` | 40% | 60% | AI drafted the framework for loader/CLAHE/Otsu/crop; members wrote gray/CLAHE parts, reviewed and validated |
+| `layout/` | 35% | 65% | AI drafted the framework for projection/classification; members tuned thresholds on labelled lines |
+| `recog/` | 25% | 75% | members wrote the original PaddleOCR wrapper; AI drafted the framework for formula/postprocess/engine/VLM, members reviewed |
+| `compose/` | 40% | 60% | AI drafted the framework for `build_body`/merge helpers; members verified paragraph and page rules |
+| `gui/` | 30% | 70% | AI drafted the GUI framework and widgets; members implemented editing, notes and verified UX |
+| `vault/`, `eval/` | 35% | 65% | AI drafted the framework for schema/metrics; members verified metrics and report |
+| `tests/`, `tools/` | 45% | 55% | AI drafted the framework for tests/scripts; members ran, fixed and approved |
 
 Percentages are per module and rounded; the overall estimate is the weighted figure above.
 All AI-assisted code was reviewed and executed by the member responsible and by the
@@ -105,30 +105,7 @@ reviewer listed in the ownership table.
 
 ---
 
-## 5. Verification and quality control
-
-- `pytest -q`: **43 fast tests** (contracts, acceptance, metrics, VLM parsing,
-  ownership coverage); `pytest -q -m slow`: real end-to-end models.
-- Contract tests guard the frozen interfaces (`Region` / `Block` / `Document`).
-- Every AI-assisted change was executed and reviewed before commit; commit history is
-  available in the repository.
-- Cross-review: each `.py` has a primary owner and a different reviewer
-  (automatic coverage check).
-- All team members have read the modules they own and can explain their inputs,
-  outputs and key functions; the Q&A may address individual members.
-
----
-
-## 6. Data and privacy
-
-- Runtime API key is kept out of version control (`vlm.local.json`, environment variables).
-- Only the preprocessed board image is sent, and only for the AI-mode request; the app
-  does not upload datasets or evaluation results automatically.
-- No student personal data is included in prompts.
-
----
-
-## 7. Lessons learned
+## 5. Lessons learned
 
 1. AI is useful for boilerplate and structure, but its output must be **run**, not trusted:
    e.g., an OCR version fallback looked reasonable yet crashed on blank lines.
@@ -136,12 +113,3 @@ reviewer listed in the ownership table.
    exposed that printed-text models cannot handle handwriting.
 3. AI should be a **tool with an off switch**: the local pipeline keeps the demo working
    without network or API cost, and the vision model is optional.
-
----
-
-## 8. Declaration
-
-We declare that the scope of AI assistance is as described above. AI-generated or
-AI-drafted material was reviewed and validated by the responsible member; the algorithms,
-debugging, tests and technical decisions were completed by the team. The runtime vision
-model is an explicit, user-configurable feature and is documented in the repository README.
