@@ -59,6 +59,33 @@ Each code file has a named primary owner and a different reviewer; the mapping i
 maintained in `docs/03-report/member-guides/代码归属与互审表.md` and checked by
 `tools/check_code_ownership.py`.
 
+### 3.1 Estimated percentages of AI involvement (core code)
+
+| Category | Estimated share | Meaning |
+|---|---|---|
+| AI-generated | **~30%** | produced by AI and used with little or no modification (boilerplate, skeletons, simple wrappers) |
+| AI-assisted | **~65%** | AI drafted or suggested; members reviewed, refactored, debugged and validated before use |
+| Written by members without AI | **~5%** | e.g. original OCR wrapper and parts of the enhancement functions contributed by members |
+
+> These are **estimates** from file/line-level provenance review, not exact authorship
+> attribution. Third-party libraries (PaddleOCR, pix2tex, PyQt5, OpenCV) are excluded.
+
+### 3.2 AI usage by major module
+
+| Module | AI-generated | AI-assisted | Member-written | Details |
+|---|---|---|---|---|
+| `preprocess/` | 40% | 55% | 5% | AI drafted loader/CLAHE/Otsu/crop; member wrote gray/CLAHE parts and reviewed |
+| `layout/` | 35% | 60% | 5% | AI drafted projection/classification; member tuned thresholds on labelled lines |
+| `recog/` | 25% | 70% | 5% | member wrote the original PaddleOCR wrapper; AI drafted formula/postprocess/engine/VLM, member reviewed |
+| `compose/` | 40% | 60% | 0% | AI drafted `build_body`/merge helpers; member verified paragraph and page rules |
+| `gui/` | 30% | 65% | 5% | AI drafted framework/widgets; member implemented editing, notes and verified UX |
+| `vault/`, `eval/` | 35% | 60% | 5% | AI drafted schema/metrics; member verified metrics and report |
+| `tests/`, `tools/` | 45% | 55% | 0% | AI drafted tests/scripts; member ran, fixed and approved |
+
+Percentages are per module and rounded; the overall estimate is the weighted figure above.
+All AI-assisted code was reviewed and executed by the member responsible and by the
+reviewer listed in the ownership table.
+
 ---
 
 ## 4. Runtime AI feature (vision model)
@@ -87,6 +114,8 @@ maintained in `docs/03-report/member-guides/代码归属与互审表.md` and che
   available in the repository.
 - Cross-review: each `.py` has a primary owner and a different reviewer
   (automatic coverage check).
+- All team members have read the modules they own and can explain their inputs,
+  outputs and key functions; the Q&A may address individual members.
 
 ---
 

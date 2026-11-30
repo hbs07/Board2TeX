@@ -33,6 +33,18 @@ python -m gui.main_window                     # 图形界面
 > 评分点里的“Instructions for Running the Project”在报告第 5 节，
 > zip 内的 `README.md` 也给了一份。
 
+## 评分点对照（Code 40 分）
+
+| Criterion | Points | 本项目对应 |
+|---|---|---|
+| Functionality and Completeness | 15 | 端到端可跑：图片 → tex/PDF；GUI 编辑/预览/导出/笔记 |
+| OOP and Modular Design | 10 | 按功能分包（preprocess/layout/recog/compose/gui/vault/eval）；`MainWindow`、`PreviewPane`、`NotesDialog` 等类职责单一 |
+| Code Readability and Maintainability | 8 | 中文注释、docstring、类型注解；冻结接口；测试守护 |
+| Appropriate Use of AI Tools and Understanding of Code | 7 | `AI_USAGE.md` 说明比例与模块细节；每个文件有主讲+互审 |
+
+> 课程明确要求“不要把全部实现塞进一个文件”。本项目按数据流拆成 7 个包，
+> 每个包只暴露少量对外函数，便于替换与测试。
+
 ## 提交前
 
 - [ ] 把 `TeamXX` 改成实际队号
