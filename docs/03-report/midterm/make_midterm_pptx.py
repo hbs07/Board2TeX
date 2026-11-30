@@ -1,10 +1,10 @@
 # -*- coding: utf-8 -*-
 """生成《Board2TeX 期中汇报》PPTX(中文版 + 英文版)。
 
-用法:  python tools/make_midterm_pptx.py
-输出:  docs/03-report/Board2TeX_期中汇报.pptx        (中文)
-        docs/03-report/Board2TeX_Midterm_Report.pptx  (English)
-说明:  7 张 Slide,与 docs/03-report/ 下两份讲稿逐页一致;
+用法:  python docs/03-report/midterm/make_midterm_pptx.py
+输出:  docs/03-report/midterm/Board2TeX_期中汇报.pptx        (中文)
+        docs/03-report/midterm/Board2TeX_Midterm_Report.pptx  (English)
+说明:  7 张 Slide,与 midterm/ 下两份讲稿逐页一致;
         每页右上角标注讲者,备注栏内嵌对应讲稿原文(接力汇报用)。
 """
 import os
@@ -28,8 +28,7 @@ GREEN = RGBColor(0x2E, 0x7D, 0x32)
 GREENBG = RGBColor(0xE8, 0xF5, 0xE9)
 WARMBG = RGBColor(0xFF, 0xF3, 0xDE)
 
-OUT_DIR = os.path.normpath(os.path.join(os.path.dirname(__file__), "..",
-                                        "docs", "03-report"))
+OUT_DIR = os.path.dirname(os.path.abspath(__file__))
 
 # 仅作默认占位;build() 按语言显式传入字体(中文=微软雅黑,英文=Calibri)
 FONT = "Calibri"

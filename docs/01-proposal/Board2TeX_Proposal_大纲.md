@@ -83,7 +83,7 @@
 ```
 
 **技术栈**:Python + OpenCV + PaddleOCR(PP-OCRv5)+ pix2tex(LaTeX-OCR)+ PyQt5 + SQLite。
-**环境已由 `check_env.py` 验证通过**(见 `tools/env_check_report.txt`,PaddleOCR 与 pix2tex 均识别成功)。
+**环境已由 `check_env.py` 验证通过**(运行 `python tools/check_env.py` 会生成报告,PaddleOCR 与 pix2tex 均识别成功)。
 
 ---
 

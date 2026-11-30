@@ -7,7 +7,7 @@
 | 素材 | 路径 |
 |---|---|
 | 提案与分工 | `../../docs/01-proposal/`、`../../docs/02-roles/` |
-| 期中报告 | `../../docs/03-report/Board2TeX_期中汇报.md` |
+| 期中报告 | `../../docs/03-report/midterm/Board2TeX_期中汇报.md` |
 | 评估报告（数字与口径） | `../../docs/03-report/Board2TeX_评估报告.md` |
 | 问题与改进记录 | `../../docs/03-report/Board2TeX_问题与改进记录.md` |
 | 答辩代码清单（总版） | `../../docs/03-report/Board2TeX_答辩代码清单.md` |
