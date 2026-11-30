@@ -77,8 +77,8 @@ def render_pdf_pages(pdf_path: str, out_dir: str = PREVIEW_DIR,
     pdftoppm = shutil.which("pdftoppm")
     if pdftoppm is None:
         raise RuntimeError(
-            "未找到 pdftoppm(PDF 转图片工具)。\n"
-            "TeX Live 一般自带;若用 MiKTeX,可先只导出 PDF 查看。"
+            "pdftoppm (PDF to image) was not found.\n"
+            "TeX Live usually includes it; with MiKTeX, export the PDF and open it directly."
         )
 
     _clean(out_dir, "page-*.png")
@@ -93,7 +93,7 @@ def render_pdf_pages(pdf_path: str, out_dir: str = PREVIEW_DIR,
 
     pages = sorted(glob.glob(os.path.join(out_dir, "page-*.png")), key=_page_number)
     if not pages:
-        raise RuntimeError("PDF 已生成,但渲染成图片失败,请直接打开 PDF 查看。")
+        raise RuntimeError("PDF was created but rendering failed. Open the PDF directly.")
     return pages
 
 
@@ -109,7 +109,7 @@ def _page_number(path: str) -> int:
 def create_preview_dialog(parent, doc: dict) -> QDialog:
     """编译 + 渲染,返回"可 exec 的预览对话框"(调用方负责 exec_)。"""
     if not has_xelatex():
-        raise RuntimeError("预览需要 xelatex。\n请安装 TeX Live / MiKTeX,或先只导出 .tex。")
+        raise RuntimeError("Preview requires xelatex.\nInstall TeX Live / MiKTeX, or export .tex only.")
 
     QApplication.setOverrideCursor(Qt.WaitCursor)
     try:
@@ -120,16 +120,16 @@ def create_preview_dialog(parent, doc: dict) -> QDialog:
         QApplication.restoreOverrideCursor()
 
     dialog = QDialog(parent)
-    dialog.setWindowTitle("预览 · 编译结果")
+    dialog.setWindowTitle("Preview · compiled")
     dialog.resize(900, 780)
     layout = QVBoxLayout(dialog)
     layout.setContentsMargins(14, 12, 14, 12)
     layout.setSpacing(10)
 
     top = QHBoxLayout()
-    info = QLabel(f"xelatex 编译通过 · 共 {len(pages)} 页")
+    info = QLabel(f"Compiled with xelatex · {len(pages)} page(s)")
     info.setObjectName("previewInfo")
-    open_btn = QPushButton("打开 PDF")
+    open_btn = QPushButton("Open PDF")
     open_btn.setCursor(Qt.PointingHandCursor)
     open_btn.clicked.connect(
         lambda: QDesktopServices.openUrl(QUrl.fromLocalFile(os.path.abspath(pdf_path)))
@@ -170,6 +170,6 @@ def show_compiled_preview(parent, doc: dict) -> None:
     try:
         dialog = create_preview_dialog(parent, doc)
     except RuntimeError as exc:
-        QMessageBox.critical(parent, "预览失败", str(exc))
+        QMessageBox.critical(parent, "Preview failed", str(exc))
         return
     dialog.exec_()

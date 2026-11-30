@@ -31,7 +31,7 @@ class ImageDialog(QDialog):
             images = [images]
         self._images: list[QPixmap] = list(images)
         self._titles: list[str] = list(titles) if titles else [
-            f"第 {i + 1} 张" for i in range(len(self._images))
+            f"Image {i + 1}" for i in range(len(self._images))
         ]
         self._index = max(0, min(start, len(self._images) - 1))
         self._dpr = float(self.devicePixelRatioF() or 1.0)
@@ -50,7 +50,7 @@ class ImageDialog(QDialog):
 
         self._prev_btn = QPushButton("‹")
         self._next_btn = QPushButton("›")
-        for btn, tip in ((self._prev_btn, "上一张"), (self._next_btn, "下一张")):
+        for btn, tip in ((self._prev_btn, "Previous / 上一张"), (self._next_btn, "Next / 下一张")):
             btn.setObjectName("zoomBtn")
             btn.setCursor(Qt.PointingHandCursor)
             btn.setToolTip(tip)
@@ -64,18 +64,18 @@ class ImageDialog(QDialog):
         zoom_out = QPushButton("−")
         zoom_out.setObjectName("zoomBtn")
         zoom_out.setCursor(Qt.PointingHandCursor)
-        zoom_out.setToolTip("缩小")
+        zoom_out.setToolTip("Zoom out / 缩小")
         zoom_out.clicked.connect(lambda: self._set_scale(self._scale / 1.25))
 
         zoom_in = QPushButton("+")
         zoom_in.setObjectName("zoomBtn")
         zoom_in.setCursor(Qt.PointingHandCursor)
-        zoom_in.setToolTip("放大")
+        zoom_in.setToolTip("Zoom in / 放大")
         zoom_in.clicked.connect(lambda: self._set_scale(self._scale * 1.25))
 
-        fit_btn = QPushButton("适应窗口")
+        fit_btn = QPushButton("Fit")
         fit_btn.setCursor(Qt.PointingHandCursor)
-        fit_btn.setToolTip("按窗口大小完整显示")
+        fit_btn.setToolTip("Fit the whole image in the window / 适应窗口")
         fit_btn.clicked.connect(self._fit_to_window)
 
         head.addWidget(self._info)
@@ -117,7 +117,7 @@ class ImageDialog(QDialog):
         self._index = max(0, min(index, len(self._images) - 1))
         self._pixmap = self._images[self._index]
         title = self._titles[self._index] if self._index < len(self._titles) else ""
-        self.setWindowTitle(f"板书原图 · {title}")
+        self.setWindowTitle(f"Source Image · {title}")
         self._info.setText(
             f"{self._index + 1} / {len(self._images)} · "
             f"{self._pixmap.width()} × {self._pixmap.height()} px"

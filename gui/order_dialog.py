@@ -28,7 +28,7 @@ THUMB_H = 54
 class OrderDialog(QDialog):
     def __init__(self, parent, titles: list[str], pixmaps=None):
         super().__init__(parent)
-        self.setWindowTitle("调整板书顺序")
+        self.setWindowTitle("Reorder Pages")
         self.resize(620, 480)
         self._titles = list(titles)
 
@@ -36,7 +36,8 @@ class OrderDialog(QDialog):
         layout.setContentsMargins(16, 14, 16, 14)
         layout.setSpacing(10)
 
-        hint = QLabel("拖动列表项,或用「上移 / 下移」调整;合并与导出按此顺序。")
+        hint = QLabel("Drag items or use Up / Down. Merge and export follow this order.\n"
+                      "拖动列表项或使用上移/下移调整;合并与导出按此顺序。")
         hint.setObjectName("previewInfo")
         hint.setWordWrap(True)
         layout.addWidget(hint)
@@ -62,19 +63,19 @@ class OrderDialog(QDialog):
         layout.addWidget(self._list, 1)
 
         row = QHBoxLayout()
-        up = QPushButton("上移")
-        down = QPushButton("下移")
-        reset = QPushButton("按文件名")
+        up = QPushButton("Up")
+        down = QPushButton("Down")
+        reset = QPushButton("By filename")
         up.clicked.connect(lambda: self._move(-1))
         down.clicked.connect(lambda: self._move(1))
         reset.clicked.connect(self._reset)
         for btn in (up, down, reset):
             btn.setCursor(Qt.PointingHandCursor)
 
-        ok = QPushButton("确定")
+        ok = QPushButton("OK")
         ok.setProperty("class", "primary")
         ok.setCursor(Qt.PointingHandCursor)
-        cancel = QPushButton("取消")
+        cancel = QPushButton("Cancel")
         cancel.setCursor(Qt.PointingHandCursor)
         ok.clicked.connect(self.accept)
         cancel.clicked.connect(self.reject)

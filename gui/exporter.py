@@ -59,7 +59,7 @@ def compile_pdf(tex_path: str, out_dir: str, engine: str = "xelatex",
     else:
         installed = shutil.which(engine) is not None
     if not installed:
-        raise RuntimeError(f"未安装 {engine}, 请先安装 TeX Live 或 MiKTeX")
+        raise RuntimeError(f"{engine} is not installed. Install TeX Live or MiKTeX.")
     # TeX 会把反斜杠当控制符,统一转成正斜杠(Windows 下也接受 /)
     tex_arg = tex_path.replace("\\", "/")
     out_arg = out_dir.replace("\\", "/")
@@ -76,7 +76,7 @@ def compile_pdf(tex_path: str, out_dir: str, engine: str = "xelatex",
     if not os.path.exists(pdf_path):
         log_path = os.path.splitext(tex_path)[0] + ".log"
         raise RuntimeError(
-            f"PDF 未生成,请查看编译日志: {log_path}"
+            f"PDF was not generated. Check the log: {log_path}"
         )
     return pdf_path
 

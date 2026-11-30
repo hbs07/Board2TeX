@@ -79,7 +79,7 @@ def ndarray_to_qpixmap(img):
 class MainWindow(QMainWindow):
     def __init__(self):
         super().__init__()
-        self.setWindowTitle("Board2TeX · 板书转 LaTeX")
+        self.setWindowTitle("Board2TeX · Whiteboard to LaTeX")
         self.setWindowIcon(QIcon(_icon_path()))
         self.resize(1440, 860)
         self.setMinimumSize(1200, 680)
@@ -118,7 +118,7 @@ class MainWindow(QMainWindow):
         title.setObjectName("appTitle")
         badge = QLabel("MVP")
         badge.setObjectName("badge")
-        subtitle = QLabel("板书照片 → 可编译 LaTeX")
+        subtitle = QLabel("Whiteboard photos → compilable LaTeX · 板书照片 → LaTeX")
         subtitle.setObjectName("appSubtitle")
 
         header.addWidget(title)
@@ -133,23 +133,23 @@ class MainWindow(QMainWindow):
         btn_row = QHBoxLayout()
         btn_row.setSpacing(8)
         for text, slot, role, tip in [
-            ("导入图片", self.on_import, "", "重新导入(替换当前所有图片与结果)"),
-            ("追加图片", self.on_add_images, "", "在现有板书后面继续添加,只识别新图片"),
-            ("查看原图", self.on_view_image, "", "对照原始板书照片(可缩放/翻页)"),
-            ("调整顺序", self.on_reorder_images, "", "调整页顺序(不重新识别)"),
-            ("撤销", self._undo, "", "撤销上一次行合并 / 页合并 / 分页"),
-            ("再次识别", self.on_recognize, "primary", "重新识别当前所有图片:已配置 API 用 AI,否则用本地模型"),
-            ("导出 .tex", self.on_export_tex, "", "导出 LaTeX 源文件"),
-            ("导出 PDF", self.on_export_pdf, "accent", "导出 .tex 并用 xelatex 编译成 PDF"),
-            ("存入笔记", self.on_save_note, "", "把当前内容追加到某份笔记(可新建)"),
-            ("笔记", self.on_show_notes, "", "新建 / 预览 / 删除笔记"),
+            ("Import", self.on_import, "", "Import images (replace current) / 重新导入"),
+            ("Add Images", self.on_add_images, "", "Append photos; only new ones are recognized / 追加图片"),
+            ("View Source", self.on_view_image, "", "View original photo(s), zoomable / 查看原图"),
+            ("Reorder", self.on_reorder_images, "", "Reorder pages / 调整页顺序"),
+            ("Undo", self._undo, "", "Undo last merge / page break / 撤销"),
+            ("Recognize", self.on_recognize, "primary", "Recognize again: AI if configured, else local / 再次识别"),
+            ("Export .tex", self.on_export_tex, "", "Export LaTeX source / 导出 .tex"),
+            ("Export PDF", self.on_export_pdf, "accent", "Compile with xelatex / 导出 PDF"),
+            ("Save to Note", self.on_save_note, "", "Append current document to a note / 存入笔记"),
+            ("Notes", self.on_show_notes, "", "Create / preview / delete notes / 笔记"),
         ]:
             btn = QPushButton(text)
             if role:
                 btn.setProperty("class", role)
             btn.setCursor(Qt.PointingHandCursor)
             btn.setToolTip(tip)
-            if text == "撤销":
+            if text == "Undo":
                 self._undo_btn = btn
                 btn.setEnabled(False)
             btn.clicked.connect(slot)
@@ -164,7 +164,7 @@ class MainWindow(QMainWindow):
         right_layout.setContentsMargins(14, 12, 14, 14)
         right_layout.setSpacing(8)
 
-        right_title = QLabel("识别结果 · 可直接编辑")
+        right_title = QLabel("Recognition · editable")
         right_title.setObjectName("cardTitle")
         self.right_title = right_title
         right_layout.addWidget(right_title)
@@ -182,7 +182,9 @@ class MainWindow(QMainWindow):
         self.editor_layout.setAlignment(Qt.AlignTop)
 
         self._editor_hint = QLabel(
-            "识别结果会显示在这里,一行一个输入框。\n改完直接「导出」,右侧会实时编译。"
+            "Recognition results appear here, one row per line.\n"
+            "Edit freely — preview updates automatically.\n"
+            "识别结果会显示在这里,一行一个输入框。"
         )
         self._editor_hint.setObjectName("legend")
         self._editor_hint.setWordWrap(True)
@@ -204,11 +206,11 @@ class MainWindow(QMainWindow):
 
         self._add_card_shadow(right_card)
 
-        self.statusBar().showMessage("就绪")
+        self.statusBar().showMessage("Ready")
 
         # 状态栏右侧常驻: 本机能不能编 PDF,一眼就能看到
         tex_ok = has_xelatex()
-        tex_status = QLabel("xelatex 已就绪" if tex_ok else "未检测到 xelatex(只能导出 .tex)")
+        tex_status = QLabel("xelatex ready" if tex_ok else "xelatex not found — .tex only")
         tex_status.setObjectName("statusBadge")
         self.statusBar().addPermanentWidget(tex_status)
 
@@ -240,7 +242,9 @@ class MainWindow(QMainWindow):
 
         if not self.doc:
             hint = QLabel(
-                "识别结果会显示在这里,一行一个输入框。\n改完直接「导出」,右侧会实时编译。"
+                "Recognition results appear here, one row per line.\n"
+            "Edit freely — preview updates automatically.\n"
+            "识别结果会显示在这里,一行一个输入框。"
             )
             hint.setObjectName("legend")
             hint.setWordWrap(True)
@@ -269,15 +273,15 @@ class MainWindow(QMainWindow):
                 hlay = QHBoxLayout(header_row)
                 hlay.setContentsMargins(2, 8, 2, 2)
                 hlay.setSpacing(8)
-                header = QLabel(f"第 {page_idx + 1} 页 · {name}")
+                header = QLabel(f"Page {page_idx + 1} · {name}")
                 header.setObjectName("pageHeader")
                 hlay.addWidget(header)
                 hlay.addStretch()
                 if page_idx > 0:
-                    merge_btn = QPushButton("并入上一页")
+                    merge_btn = QPushButton("Merge into previous")
                     merge_btn.setObjectName("pageMergeBtn")
                     merge_btn.setCursor(Qt.PointingHandCursor)
-                    merge_btn.setToolTip("把这一页接到上一页末尾(去掉分页符)")
+                    merge_btn.setToolTip("Merge this page into the previous one / 并入上一页")
                     merge_btn.clicked.connect(
                         lambda _=False, p=page_idx: self._merge_page(p)
                     )
@@ -295,10 +299,10 @@ class MainWindow(QMainWindow):
                 from recog.postprocess import braces_balanced
 
                 risky = (not b["latex"].strip()) or (not braces_balanced(b["latex"]))
-                tip = "公式: 空结果或花括号不配对,建议核对"
+                tip = "Formula: empty or unbalanced braces — please review / 建议核对"
             else:
                 risky = 0.0 < conf < TEXT_CONF_THRESHOLD
-                tip = f"文字: 置信度 {conf:.2f} < {TEXT_CONF_THRESHOLD},建议核对"
+                tip = f"Text: confidence {conf:.2f} < {TEXT_CONF_THRESHOLD} — please review"
 
             row = QFrame()
             row.setObjectName("blockRow")
@@ -321,14 +325,14 @@ class MainWindow(QMainWindow):
             conf_label.setObjectName("confLabel")
             conf_label.setProperty("risky", "true" if risky else "false")
             conf_label.setFixedWidth(40)
-            conf_label.setToolTip(tip if risky else "置信度")
+            conf_label.setToolTip(tip if risky else "Confidence")
 
             edit = QLineEdit(b["latex"])
             edit.setObjectName("blockEdit")
-            edit.setPlaceholderText("(空)")
+            edit.setPlaceholderText("(empty)")
             edit.setCursorPosition(0)          # 默认滚到末尾会看不到行首,拉回开头
             edit.setProperty("risky", "true" if risky else "false")
-            edit.setToolTip(tip if risky else f"完整内容:\n{b['latex']}")
+            edit.setToolTip(tip if risky else f"Full content:\n{b['latex']}")
             edit.textChanged.connect(
                 lambda text, o=order: self._on_block_edited(o, text)
             )
@@ -343,7 +347,7 @@ class MainWindow(QMainWindow):
             down = QPushButton("↓")
             up.setObjectName("rowBtn")
             down.setObjectName("rowBtn")
-            for btn, tip in ((up, "上移一行"), (down, "下移一行")):
+            for btn, tip in ((up, "Move up one row / 上移"), (down, "Move down one row / 下移")):
                 btn.setFixedWidth(26)
                 btn.setCursor(Qt.PointingHandCursor)
                 btn.setToolTip(tip)
@@ -354,20 +358,20 @@ class MainWindow(QMainWindow):
             row_layout.addWidget(up)
             row_layout.addWidget(down)
 
-            merge = QPushButton("合")
+            merge = QPushButton("M")
             merge.setObjectName("rowBtn")
             merge.setFixedWidth(26)
             merge.setCursor(Qt.PointingHandCursor)
-            merge.setToolTip("与上一行合并")
+            merge.setToolTip("Merge with previous row / 与上一行合并")
             merge.setEnabled(order > 0)
             merge.clicked.connect(lambda _=False, o=order: self._merge_row(o))
             row_layout.addWidget(merge)
 
-            split = QPushButton("页")
+            split = QPushButton("P")
             split.setObjectName("rowBtn")
             split.setFixedWidth(26)
             split.setCursor(Qt.PointingHandCursor)
-            split.setToolTip("在此行前分页")
+            split.setToolTip("Page break before this row / 在此行前分页")
             split.setEnabled(order not in self._page_headers)
             split.clicked.connect(lambda _=False, o=order: self._split_page(o))
             row_layout.addWidget(split)
@@ -375,7 +379,7 @@ class MainWindow(QMainWindow):
             self.editor_layout.addWidget(row)
             self.block_edits[order] = edit
 
-        legend = QLabel("红框 = 建议人工核对:文字看置信度(<0.85),公式看括号是否配对")
+        legend = QLabel("Red = needs review (text confidence < 0.85; formula empty/unbalanced braces) · 红框=建议核对")
         legend.setObjectName("legend")
         legend.setWordWrap(True)
         self.editor_layout.addWidget(legend)
@@ -412,7 +416,7 @@ class MainWindow(QMainWindow):
         )
         self.preview_pane.compile_now(self.doc["tex_source"])
         self.statusBar().showMessage(
-            f"已{'上' if delta < 0 else '下'}移第 {order} 行,预览已更新"
+            f"Moved row {order} {'up' if delta < 0 else 'down'} — preview updated"
         )
 
     def _push_undo(self) -> None:
@@ -447,7 +451,7 @@ class MainWindow(QMainWindow):
         self.show_blocks()
         self.preview_pane.compile_now(self.doc["tex_source"])
         self._update_undo_btn()
-        self.statusBar().showMessage("已撤销上一次合并/分页")
+        self.statusBar().showMessage("Undone last merge / page break")
 
     def _merge_row(self, order: int) -> None:
         """把第 order 行并入上一行(可跨页)。"""
@@ -469,7 +473,7 @@ class MainWindow(QMainWindow):
         self._rebuild_tex()
         self.show_blocks()
         self.preview_pane.compile_now(self.doc["tex_source"])
-        self.statusBar().showMessage(f"已把第 {order} 行并入上一行")
+        self.statusBar().showMessage(f"Merged row {order} into previous")
 
     def _merge_page(self, page_index: int) -> None:
         """把第 page_index 页并入上一页(去掉 \newpage)。"""
@@ -490,7 +494,7 @@ class MainWindow(QMainWindow):
         self._rebuild_tex()
         self.show_blocks()
         self.preview_pane.compile_now(self.doc["tex_source"])
-        self.statusBar().showMessage(f"已把第 {page_index + 1} 页并入上一页")
+        self.statusBar().showMessage(f"Merged page {page_index + 1} into previous")
 
     def _split_page(self, order: int) -> None:
         """在第 order 行之前插入分页符。"""
@@ -517,7 +521,7 @@ class MainWindow(QMainWindow):
         self._rebuild_tex()
         self.show_blocks()
         self.preview_pane.compile_now(self.doc["tex_source"])
-        self.statusBar().showMessage(f"已在第 {order} 行前分页")
+        self.statusBar().showMessage(f"Page break inserted before row {order}")
 
     def _on_block_edited(self, order: int, text: str):
         """编辑框一改: 写回 block,重建 tex,并触发实时预览(防抖)。"""
@@ -576,7 +580,7 @@ class MainWindow(QMainWindow):
     # ------------------------------------------------------------------
     def on_import(self):
         paths, _ = QFileDialog.getOpenFileNames(
-            self, "选择板书照片(可多选)", "",
+            self, "Select whiteboard photo(s)", "",
             "Images (*.png *.jpg *.jpeg *.bmp)"
         )
         if not paths:
@@ -595,23 +599,23 @@ class MainWindow(QMainWindow):
         self._clear_undo()
         self.show_blocks()
         self.preview_pane.clear()
-        self.right_title.setText("识别结果 · 可直接编辑")
+        self.right_title.setText("Recognition · editable")
 
         # 原图只在弹窗里看,这里保存 QPixmap 供「查看原图」使用
         self._image_pixmaps = []
         self._load_pixmaps(paths)
         self.statusBar().showMessage(
-            f"已导入 {len(paths)} 张(可点「查看原图」)"
+            f"Imported {len(paths)} image(s) — click View Source"
         )
         from recog import vlm
 
         if vlm.is_configured():
             self.statusBar().showMessage(
-                f"已导入 {len(paths)} 张;预处理后自动 AI 识别…"
+                f"Imported {len(paths)} image(s); preprocess + AI recognition…"
             )
             self.on_ai_recognize()
         else:
-            self.statusBar().showMessage(f"已导入 {len(paths)} 张;本地识别…")
+            self.statusBar().showMessage(f"Imported {len(paths)} image(s); local recognition…")
             self.on_run()
 
     def _load_pixmaps(self, paths: list[str]) -> None:
@@ -624,7 +628,7 @@ class MainWindow(QMainWindow):
     def on_add_images(self):
         """追加导入: 只识别新图片,已有内容(含手工修改)保持不变。"""
         paths, _ = QFileDialog.getOpenFileNames(
-            self, "追加板书照片(可多选)", "",
+            self, "Add whiteboard photos", "",
             "Images (*.png *.jpg *.jpeg *.bmp)"
         )
         if not paths:
@@ -676,18 +680,18 @@ class MainWindow(QMainWindow):
         self._update_result_title()
         self.preview_pane.compile_now(self.doc["tex_source"])
         self.statusBar().showMessage(
-            f"已追加 {len(new_paths)} 张,共 {len(self.image_paths)} 张"
+            f"Added {len(new_paths)} image(s), total {len(self.image_paths)}"
         )
 
     def on_reorder_images(self):
         if len(self._page_sizes) < 2:
-            QMessageBox.information(self, "提示", "至少有两页才能调整顺序")
+            QMessageBox.information(self, "Notice", "Need at least two pages to reorder")
             return
 
         from gui.order_dialog import OrderDialog
 
         titles = self._page_labels or [
-            f"第 {i + 1} 页" for i in range(len(self._page_sizes))
+            f"Page {i + 1}" for i in range(len(self._page_sizes))
         ]
         dialog = OrderDialog(self, titles, None)
         if dialog.exec_() != QDialog.Accepted:
@@ -697,7 +701,7 @@ class MainWindow(QMainWindow):
         if order == list(range(len(order))):
             return
         self._apply_page_order(order)
-        self.statusBar().showMessage("已调整页顺序,预览已更新")
+        self.statusBar().showMessage("Page order updated — preview refreshed")
 
     def _apply_page_order(self, order: list[int]) -> None:
         """按新顺序重排页(不重新识别)。"""
@@ -718,7 +722,7 @@ class MainWindow(QMainWindow):
 
     def on_view_image(self):
         if not self._image_pixmaps:
-            QMessageBox.information(self, "提示", "请先导入图片")
+            QMessageBox.information(self, "Notice", "Import images first")
             return
         from gui.image_view import show_image_dialog
 
@@ -728,7 +732,7 @@ class MainWindow(QMainWindow):
     def on_recognize(self):
         """再次识别: 已配置 API 用 AI,否则用本地模型。"""
         if not self.image_paths:
-            QMessageBox.information(self, "提示", "请先导入图片")
+            QMessageBox.information(self, "Notice", "Import images first")
             return
         from recog import vlm
 
@@ -739,7 +743,7 @@ class MainWindow(QMainWindow):
 
     def on_run(self):
         if not self.image_paths:
-            QMessageBox.information(self, "提示", "请先导入图片")
+            QMessageBox.information(self, "Notice", "Import images first")
             return
 
         result = self._recognize_paths(self.image_paths)
@@ -775,14 +779,14 @@ class MainWindow(QMainWindow):
             for index, path in enumerate(paths, 1):
                 self.statusBar().showMessage(
                     f"正在识别 {index}/{total}: {os.path.basename(path)}"
-                    f"(首次会加载模型,请稍候)"
+                    f"(first run loads models, please wait)"
                 )
                 QApplication.processEvents()
                 try:
                     pre, regions, doc = pipeline(path)
                 except Exception as exc:        # 识别失败要说清是哪张图
                     QMessageBox.critical(
-                        self, "识别失败",
+                        self, "Recognition failed",
                         f"{os.path.basename(path)}\n{type(exc).__name__}: {exc}",
                     )
                     return None
@@ -796,19 +800,19 @@ class MainWindow(QMainWindow):
     def on_ai_recognize(self):
         """调用视觉大模型识别(手写/双栏),上传的是预处理后的图。"""
         if not self.image_paths:
-            QMessageBox.information(self, "提示", "请先导入图片")
+            QMessageBox.information(self, "Notice", "Import images first")
             return
 
         from recog import vlm
 
         if not vlm.is_configured():
             QMessageBox.warning(
-                self, "未配置 AI 识别",
-                "需要视觉模型 API。请设置环境变量后重启:\n\n"
-                "  B2T_VLM_API_KEY=你的密钥\n"
+                self, "AI recognition not configured",
+                "A vision-model API is required. Set these environment variables and restart:\n\n"
+                "  B2T_VLM_API_KEY=your-key\n"
                 "  B2T_VLM_BASE_URL=https://hpc-api.westlake.edu.cn/v1\n"
                 "  B2T_VLM_MODEL=Qwen\n\n"
-                "(B2T_VLM_API_KEY 未设置时会尝试读取 WESTLAKE_API_KEY)",
+                "(falls back to WESTLAKE_API_KEY if B2T_VLM_API_KEY is unset)",
             )
             return
 
@@ -843,7 +847,7 @@ class MainWindow(QMainWindow):
         try:
             for index, path in enumerate(paths, 1):
                 self.statusBar().showMessage(
-                    f"预处理 + AI 识别 {index}/{total}: "
+                    f"Preprocess + AI recognition {index}/{total}: "
                     f"{os.path.basename(path)}…"
                 )
                 QApplication.processEvents()
@@ -853,7 +857,7 @@ class MainWindow(QMainWindow):
                     blocks = vlm.transcribe_array(image)
                 except Exception as exc:        # 预处理/网络/解析错误都提示清楚
                     QMessageBox.critical(
-                        self, "AI 识别失败",
+                        self, "AI recognition failed",
                         f"{os.path.basename(path)}\n{exc}",
                     )
                     return None
@@ -870,13 +874,13 @@ class MainWindow(QMainWindow):
         blocks = self.doc["blocks"] if self.doc else []
         n_formula = sum(1 for b in blocks if b["type"] == "formula")
         self.right_title.setText(
-            f"识别结果 · {len(blocks)} 行"
-            f"(公式 {n_formula},共 {len(self.image_paths)} 张)"
+            f"Recognition · {len(blocks)} line(s)"
+            f" (formula {n_formula}, {len(self.image_paths)} image(s))"
         )
 
     def on_preview(self):
         if not self.doc:
-            QMessageBox.information(self, "提示", "请先运行识别")
+            QMessageBox.information(self, "Notice", "Run recognition first")
             return
         self._rebuild_tex()
 
@@ -887,31 +891,31 @@ class MainWindow(QMainWindow):
 
     def on_export_tex(self):
         if not self.doc:
-            QMessageBox.information(self, "提示", "请先运行识别")
+            QMessageBox.information(self, "Notice", "Run recognition first")
             return
         path, _ = QFileDialog.getSaveFileName(
-            self, "导出 .tex", "result.tex", "LaTeX (*.tex)"
+            self, "Export .tex", "result.tex", "LaTeX (*.tex)"
         )
         if not path:
             return
         self._rebuild_tex()          # 先写回人工修改,再导出
         from gui.exporter import export_tex
         export_tex(self.doc, path)
-        self.statusBar().showMessage(f"已导出: {path}")
+        self.statusBar().showMessage(f"Exported: {path}")
 
     def on_export_pdf(self):
         if not self.doc:
-            QMessageBox.information(self, "提示", "请先运行识别")
+            QMessageBox.information(self, "Notice", "Run recognition first")
             return
         if not has_xelatex():
             QMessageBox.warning(
-                self, "无法导出 PDF",
-                "本机未安装 xelatex。\n请安装 TeX Live 或 MiKTeX,"
-                "或先只导出 .tex 文件。"
+                self, "Cannot export PDF",
+                "xelatex is not installed.\nInstall TeX Live or MiKTeX, "
+                "or export .tex only."
             )
             return
         path, _ = QFileDialog.getSaveFileName(
-            self, "导出 PDF(会同时保存 .tex)", "result.tex", "LaTeX (*.tex)"
+            self, "Export PDF (also saves .tex)", "result.tex", "LaTeX (*.tex)"
         )
         if not path:
             return
@@ -922,20 +926,20 @@ class MainWindow(QMainWindow):
         try:
             pdf = compile_pdf(path, out_dir)
         except RuntimeError as e:
-            QMessageBox.critical(self, "编译失败", str(e))
+            QMessageBox.critical(self, "Compilation failed", str(e))
             return
-        self.statusBar().showMessage(f"已导出: {pdf}")
+        self.statusBar().showMessage(f"Exported: {pdf}")
 
     # ------------------------------------------------------------------
     # 笔记(D)
     # ------------------------------------------------------------------
     def on_save_note(self):
         if not self.doc:
-            QMessageBox.information(self, "提示", "请先识别")
+            QMessageBox.information(self, "Notice", "Run recognition first")
             return
         body = self._current_body()
         if not body.strip():
-            QMessageBox.information(self, "提示", "当前没有可保存的正文")
+            QMessageBox.information(self, "Notice", "Nothing to save")
             return
 
         try:
@@ -944,24 +948,24 @@ class MainWindow(QMainWindow):
             con = self._get_db()
             notes = list_notes(con)
         except Exception as exc:
-            QMessageBox.critical(self, "读取笔记失败", str(exc))
+            QMessageBox.critical(self, "Cannot read notes", str(exc))
             return
 
         labels = [f"{title}    ({updated})" for _, title, updated in notes]
-        new_label = "＋ 新建笔记…"
+        new_label = "＋ New note…"
         choice, ok = QInputDialog.getItem(
-            self, "存入笔记", "选择要追加到的笔记:",
+            self, "Save to Note", "Append to which note?:",
             labels + [new_label], 0, False,
         )
         if not ok:
             return
 
         if choice == new_label:
-            title, ok = QInputDialog.getText(self, "新建笔记", "笔记名称:")
+            title, ok = QInputDialog.getText(self, "New Note", "Note name:")
             if not ok:
                 return
             note_id = create_note(con, title)
-            note_title = title.strip() or "未命名笔记"
+            note_title = title.strip() or "Untitled note"
         else:
             index = labels.index(choice)
             note_id, note_title, _ = notes[index]
@@ -969,15 +973,15 @@ class MainWindow(QMainWindow):
         try:
             append_to_note(con, note_id, body)
         except Exception as exc:
-            QMessageBox.critical(self, "保存失败", str(exc))
+            QMessageBox.critical(self, "Save failed", str(exc))
             return
-        self.statusBar().showMessage(f"已追加到笔记《{note_title}》")
+        self.statusBar().showMessage(f'Appended to note "{note_title}"')
 
     def on_show_notes(self):
         try:
             con = self._get_db()
         except Exception as exc:
-            QMessageBox.critical(self, "打开笔记失败", str(exc))
+            QMessageBox.critical(self, "Cannot open notes", str(exc))
             return
 
         from gui.notes_dialog import NotesDialog

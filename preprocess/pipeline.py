@@ -58,7 +58,7 @@ def load_image(path: str, max_side: int = MAX_SIDE) -> np.ndarray:
 
     img = _decode_image(path)
     if img is None:
-        raise ValueError(f"无法读取图片(格式不支持或文件损坏): {path}")
+        raise ValueError(f"Cannot read image (unsupported format or corrupted): {path}")
 
     h, w = img.shape[:2]
     scale = max_side / max(h, w)

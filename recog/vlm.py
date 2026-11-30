@@ -84,7 +84,7 @@ def _image_data_uri(img) -> str:
     """BGR/灰度 numpy 图 -> data URI。"""
     ok, buf = cv2.imencode(".jpg", img, [int(cv2.IMWRITE_JPEG_QUALITY), 88])
     if not ok:
-        raise RuntimeError("图片编码失败")
+        raise RuntimeError("Image encoding failed")
     return "data:image/jpeg;base64," + base64.b64encode(buf.tobytes()).decode()
 
 
@@ -116,15 +116,15 @@ def parse_blocks(content: str) -> list[dict]:
     text = _strip_delimiters(content)
     starts = [i for i in (text.find("{"), text.find("[")) if i >= 0]
     if not starts:
-        raise ValueError("模型输出里没有 JSON")
+        raise ValueError("No JSON in model output")
     try:
         obj, _ = json.JSONDecoder().raw_decode(text[min(starts):])
     except json.JSONDecodeError as exc:
-        raise ValueError(f"JSON 解析失败: {exc}") from exc
+        raise ValueError(f"JSON parse failed: {exc}") from exc
 
     raw = obj.get("lines") if isinstance(obj, dict) else obj
     if not isinstance(raw, list):
-        raise ValueError("模型返回的不是 lines 数组")
+        raise ValueError("Model output is not a lines array")
 
     blocks: list[dict] = []
     for item in raw:
@@ -155,9 +155,9 @@ def transcribe_array(img) -> list[dict]:
     """BGR/灰度图 -> Block 列表。网络/接口错误抛 RuntimeError。"""
     if not is_configured():
         raise RuntimeError(
-            "未配置视觉模型 API。\n"
-            "请设置环境变量 B2T_VLM_API_KEY(或 WESTLAKE_API_KEY),\n"
-            "可选:B2T_VLM_BASE_URL、B2T_VLM_MODEL。"
+            "Vision-model API is not configured.\n"
+            "Set B2T_VLM_API_KEY (or WESTLAKE_API_KEY);\n"
+            "optional: B2T_VLM_BASE_URL, B2T_VLM_MODEL."
         )
 
     payload = {
@@ -188,20 +188,20 @@ def transcribe_array(img) -> list[dict]:
             payload.pop("response_format", None)
             resp = _post(payload)
     except requests.RequestException as exc:
-        raise RuntimeError(f"请求失败: {exc}") from exc
+        raise RuntimeError(f"Request failed: {exc}") from exc
 
     if resp.status_code != 200:
-        raise RuntimeError(f"接口返回 {resp.status_code}: {resp.text[:300]}")
+        raise RuntimeError(f"API returned {resp.status_code}: {resp.text[:300]}")
 
     try:
         data = resp.json()
         content = data["choices"][0]["message"]["content"]
     except (ValueError, KeyError, IndexError) as exc:
-        raise RuntimeError(f"响应格式异常: {resp.text[:300]}") from exc
+        raise RuntimeError(f"Unexpected response format: {resp.text[:300]}") from exc
 
     blocks = parse_blocks(_message_text(content))
     if not blocks:
-        raise RuntimeError("模型没有识别出任何行")
+        raise RuntimeError("Model returned no lines")
     return blocks
 
 

@@ -108,29 +108,29 @@ class PreviewPane(QFrame):
         layout.setSpacing(8)
 
         head = QHBoxLayout()
-        title = QLabel("编译预览")
+        title = QLabel("Live Preview")
         title.setObjectName("cardTitle")
-        self._status = QLabel("等待识别")
+        self._status = QLabel("Waiting for recognition")
         self._status.setObjectName("previewStatus")
 
         self._zoom = 1.0
         self._zoom_label = QLabel("100%")
         self._zoom_label.setObjectName("zoomLabel")
-        self._zoom_label.setToolTip("相对'适应宽度'的缩放比例")
+        self._zoom_label.setToolTip("Zoom relative to fit-width / 相对适应宽度")
         zoom_out = QPushButton("−")
         zoom_out.setObjectName("zoomBtn")
         zoom_out.setCursor(Qt.PointingHandCursor)
-        zoom_out.setToolTip("缩小")
+        zoom_out.setToolTip("Zoom out / 缩小")
         zoom_out.clicked.connect(lambda: self._set_zoom(self._zoom / 1.25))
         zoom_in = QPushButton("+")
         zoom_in.setObjectName("zoomBtn")
         zoom_in.setCursor(Qt.PointingHandCursor)
-        zoom_in.setToolTip("放大(放大后可横向滚动)")
+        zoom_in.setToolTip("Zoom in (scroll horizontally when enlarged) / 放大")
         zoom_in.clicked.connect(lambda: self._set_zoom(self._zoom * 1.25))
 
-        self._zoom_btn = QPushButton("放大")
+        self._zoom_btn = QPushButton("Expand")
         self._zoom_btn.setCursor(Qt.PointingHandCursor)
-        self._zoom_btn.setToolTip("在新窗口查看完整预览")
+        self._zoom_btn.setToolTip("Open the full preview in a new window / 放大")
         self._zoom_btn.clicked.connect(self._open_large)
         self._zoom_btn.setEnabled(False)
 
@@ -172,16 +172,16 @@ class PreviewPane(QFrame):
         self._page_dir = None
         self._rendered_width = 0
         self._clear_pages()
-        self._status.setText("等待识别")
+        self._status.setText("Waiting for recognition")
         self._zoom_btn.setEnabled(False)
 
     def schedule(self, tex_source: str):
         """编辑后调用: 防抖,停止输入后自动重编。"""
         self._tex = tex_source
         if not has_xelatex():
-            self._status.setText("未安装 xelatex")
+            self._status.setText("xelatex not installed")
             return
-        self._status.setText("编辑中…")
+        self._status.setText("Editing…")
         self._timer.start()
 
     def compile_now(self, tex_source: str):
@@ -200,12 +200,12 @@ class PreviewPane(QFrame):
         if self._tex == self._last_compiled:
             return                     # 内容没变(比如光标移了一下), 不重复编
         if not has_xelatex():
-            self._status.setText("未安装 xelatex,无法预览")
+            self._status.setText("xelatex not installed — preview unavailable")
             return
 
         self._busy = True
         self._generation += 1
-        self._status.setText("编译中…")
+        self._status.setText("Compiling…")
         out_dir = os.path.join(LIVE_DIR, f"live_{self._generation}")
         self._clean_old_dirs(out_dir)
 
@@ -238,7 +238,7 @@ class PreviewPane(QFrame):
         self._pixmaps = [QPixmap(p) for p in pages]
         self._render_pages()
         self._last_compiled = self._tex
-        self._status.setText(f"第 1 页 / 共 {len(pages)} 页")
+        self._status.setText(f"Page 1 / {len(pages)}")
         self._zoom_btn.setEnabled(True)
 
     def _on_failed(self, generation: int, message: str):
@@ -250,7 +250,7 @@ class PreviewPane(QFrame):
             self._compile_latest()
             return
         self._clear_pages()
-        self._status.setText("编译失败")
+        self._status.setText("Compile failed")
         error = QLabel(message.splitlines()[0][:120])
         error.setObjectName("previewError")
         error.setWordWrap(True)
