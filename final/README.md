@@ -37,7 +37,8 @@ final/
 │   ├── README.md                  # 打包范围与验收
 │   └── TeamXX_Source_Code.zip     # 由 tools/make_code_zip.py 生成（gitignore）
 ├── 03_AI_Usage/
-│   └── AI_USAGE.md
+│   ├── AI_USAGE.md                # 英文版（提交用）
+│   └── AI_USAGE.zh.md             # 中文阅读版
 └── 04_Presentation/
     └── 12分钟答辩大纲.md           # 转成 TeamXX_Presentation.pptx
 ```

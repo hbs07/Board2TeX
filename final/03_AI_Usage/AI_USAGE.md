@@ -66,10 +66,9 @@ maintained in `docs/03-report/member-guides/代码归属与互审表.md` and che
 | AI-generated | **~30%** | produced by AI and used with little or no modification (boilerplate, skeletons, simple wrappers) |
 | AI-assisted + member-written | **~70%** | AI-assisted drafts that members reviewed, rewrote, debugged and validated, plus code written without AI |
 
-> The second bucket is intentionally merged (as requested for a compact report), but it
-> **still contains AI-assisted work** — it is not a claim that all of it was written
-> without AI. These are estimates from file/line-level provenance review, not exact
-> authorship attribution; third-party libraries are excluded.
+> The second bucket is merged for a compact report, but it **still contains AI-assisted
+> work** — it is not a claim that all of it was written without AI. Estimates come from
+> file/line-level provenance review; third-party libraries are excluded.
 
 ### 3.2 AI usage by major module
 
