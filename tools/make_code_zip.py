@@ -26,7 +26,8 @@ DEFAULT_OUT = os.path.join(ROOT, "final", "02_code", "Board2TeX_code.zip")
 INCLUDE_DIRS = ["preprocess", "layout", "recog", "compose", "gui",
                 "vault", "eval", "tests", "tools", "assets"]
 INCLUDE_FILES = ["main.py", "config.py", "requirements.txt", "README.md",
-                 "pytest.ini", ".gitignore"]
+                 "pytest.ini", ".gitignore",
+                 "final/04_member_guides/代码归属与互审表.md"]
 
 EXCLUDE_DIRS = {"__pycache__", ".pytest_cache", ".venv_b2t", ".venv",
                 "data", "example", "final"}

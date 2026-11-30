@@ -150,6 +150,9 @@ python -m pytest -q -m slow    # 完整套件：额外 2 条真模型端到端
 - `tests/test_eval_metrics.py`：CER / 公式归一化 / 可用率；
 - `tests/test_vlm_parse.py`：视觉模型 JSON 解析（不联网）。
 
+另外 `python tools/check_code_ownership.py` 会检查**每个 `.py` 都有主讲与互审**，
+`tests/test_code_ownership.py` 已把它纳入测试。
+
 ## 评估
 
 ```powershell
@@ -172,6 +175,7 @@ python -m eval.run_eval --mode manual  # 实拍可用率（按 eval/labels.csv�
 - AI 辅导指南：[docs/04-ai-guides/](docs/04-ai-guides/)
 - 环境安装：[docs/05-setup/环境安装指南.md](docs/05-setup/环境安装指南.md)
 - **期末提交材料（报告/代码/演示/个人清单）：[final/](final/)**
+- 代码归属与互审表：[final/04_member_guides/代码归属与互审表.md](final/04_member_guides/代码归属与互审表.md)
 - 协作规范：[.github/pull_request_template.md](.github/pull_request_template.md)
 
 ## 团队
