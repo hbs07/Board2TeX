@@ -6,7 +6,6 @@
     人工可用率(usable_rate):            真实照片试跑后统计"改几处能用",
                                           由 eval/run_eval.py --mode manual 读取。
 
-AI 辅助说明: 见 README「诚信声明」。
 """
 
 from __future__ import annotations

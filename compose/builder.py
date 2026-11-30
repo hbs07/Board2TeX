@@ -7,8 +7,6 @@
     data/compose_check/builder_test.tex 生成;本机装有 xelatex 时会自动
     编译出 builder_test.pdf。自测用的是假 Block,不加载识别模型。
 
-AI 辅助说明: 见 README「诚信声明」。
-
 谁在调用这两个函数(改签名前先看这里):
     - main.py 的 pipeline():      compose_document(regions)
     - D 的预览功能(分工文档 §4.2): build_body(blocks)

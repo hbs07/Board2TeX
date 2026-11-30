@@ -1,7 +1,6 @@
 # -*- coding: utf-8 -*-
 """tests/test_code_ownership.py —— 每个代码文件都有主讲+互审
 
-AI 辅助说明: 见 README「诚信声明」。
 """
 
 from __future__ import annotations

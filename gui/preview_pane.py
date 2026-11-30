@@ -9,7 +9,6 @@
 
 依赖: xelatex + pdftoppm(与「预览」按钮相同);缺了就只显示提示,不影响主流程。
 
-AI 辅助说明: 见 README「诚信声明」。
 """
 
 from __future__ import annotations

@@ -6,8 +6,6 @@
 期望结果:
     打印每行的 order/type/识别内容/置信度,以及整篇 .tex 的前 300 字符。
 
-AI 辅助说明: 见 README「诚信声明」。
-
 分工:
     layout 的 Region -> recognize(region) -> Block
       type == "formula" -> recog.formula.recognize_formula  (pix2tex)

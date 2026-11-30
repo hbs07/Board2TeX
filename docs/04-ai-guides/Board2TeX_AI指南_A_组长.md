@@ -19,7 +19,7 @@
   - `Block = {"order": int, "type": str, "content": str, "latex": str, "confidence": float, "bbox": (x,y,w,h)}`、`Document = {"blocks": List[Block], "tex_source": str}`——C 产出
   - SQLite 表 `problems(id, course, tags, tex, image_path, created_at)`——D 管理
   - 二值图前景约定:**字是白(255)**
-- **协作与诚信**:所有代码进 GitHub,commit 信息格式"模块: 做了什么";按课程要求,若采用了 AI 生成的代码,须注明 AI 辅助范围。**标注方式(2026-10-17 起简化)**:文件头加一行 `AI 辅助说明: 见 README「诚信声明」`即可,详情集中在 README,不再逐文件写长声明。
+- **协作与诚信**:所有代码进 GitHub,commit 信息格式"模块: 做了什么";按课程要求,若采用了 AI 生成的代码,须注明 AI 辅助范围。**标注方式(2026-11-30 起)**:AI 辅助范围统一写在 README「诚信声明」中,代码文件头不再逐条标注。
 
 **我的身份信息**:
 - 我是 A 胡秉善,组长,组里编程基础最好的人(但也是大一),主责"集成 & GUI 框架 & 编译";
@@ -39,7 +39,7 @@
 - [x] 2026-10-14:**A 核心代码开工**——`preprocess/pipeline.py` 完成并推送(commit `a405d5a`):`load_image()` + `preprocess()`,冻结接口落地,自测命令 `python -m preprocess.pipeline assets/test_text.png data/preprocess_check` 通过;
 - [x] 2026-10-14:`compose/builder.py` 骨架发放并推送(commit `e6d687c`):`build_body`/`compose_document` 占位(跳过识别、latex 留空保链路通),自测命令 `python -m compose.builder` 会生成并编译 tex;
 - [x] 2026-10-14:**A 侧代码全部完成并推送(commit `16d43fd`)**——`gui/main_window.py`(框架+5 按钮+图像上屏,`ndarray_to_qpixmap` 已含 `.copy()` 防花屏;D 的 4 个 TODO 已标注)、`gui/exporter.py`(`has_xelatex`/`compile_pdf` 完整,`export_tex` 骨架待 D;**不 import PyQt5** 供 CLI 复用)、`main.py`(`pipeline()` + 命令行)、`README.md`。**端到端已验证**:`python main.py assets/test_text.png data/exports` 出 tex+PDF;GUI offscreen 冒烟通过(人工开窗验证:`python -m gui.main_window`);踩坑记录:xelatex 不接受反斜杠路径,`compile_pdf` 内已统一转 `/`;
-- [x] 2026-10-17:AI 声明改集中式并推送(commit `fa2dfe1`):13 个代码文件头的"AI 辅助范围"段压缩为一行 `AI 辅助说明: 见 README「诚信声明」`;README 诚信声明升级为唯一权威声明(列明 AI 部分/成员部分/开源组件);四份 AI 指南的标注要求同步改为"一行指向 README";纯文档(环境指南)的 AI 声明删除。课程要求仍满足;
+- [x] 2026-10-17:AI 声明改集中式并推送(commit `fa2dfe1`):13 个代码文件头的"AI 辅助范围"段压缩为一行 `AI 辅助说明: 见 README「诚信声明」`(该行已于 2026-11-30 移除);README 诚信声明升级为唯一权威声明(列明 AI 部分/成员部分/开源组件);四份 AI 指南的标注要求同步改为"一行指向 README";纯文档(环境指南)的 AI 声明删除。课程要求仍满足;
 - [x] 2026-10-24:**四份 AI 辅导指南公开入库**——删除 `.gitignore` 中的 `docs/04-ai-guides/` 排除,连同本文件一起推送 GitHub,组员可直接从仓库打开自己的指南;此前"仅本地"的决定作废;
 - [x] 2026-11-02:**补上"可自动验证的进度看板"**——`pytest.ini` + `tests/test_contracts.py`(冻结接口结构守卫:pre/Region/Block/Document/导出/GUI 无显示器构造,始终常绿)+ `tests/test_acceptance.py`(5 条组员验收标准,xfail 语义:`xfailed`=还没做、`xpassed`=做完了该删标记、`failed`=做了没达标);`.github/pull_request_template.md`(自测证据/接口/范围/诚信四段清单,提 PR 自动带出);README 增加"从哪开始"成员索引表(分工文档 + AI 指南 + 各自验证命令)与测试说明;venv 内补装 `pytest 9.2.0`(`uv pip install`)。**当前基线**:`python -m pytest -q` = 12 passed / 5 xfailed;`python main.py assets/test_text.png data/exports` 仍正常出 tex+PDF;
 - [x] 2026-10-11:虚拟环境确认在 `C:\Users\ASUS\AppData\Local\Board2TeX\.venv_b2t`(Python 3.12.14, cv2 4.14.0),激活命令见该目录 `Scripts\Activate.ps1`;系统 Python 3.14 不装包;
@@ -72,7 +72,7 @@
 3. 我贴组员代码或 PR diff 时:对照上面的接口约定逐条评审,只给具体可执行的修改意见,并提醒谁该改;
 4. 遇到 paddle/pix2tex/PyQt5/xelatex 的环境或版本问题,直接给 Windows 下可执行的排查命令;
 5. 守住 MVP 边界与接口冻结:我想加功能时,先劝我把超界想法记入 Future Work;
-6. 我自己写或你生成的骨架,文件头只需一行 `AI 辅助说明: 见 README「诚信声明」`——详情集中在 README 声明(2026-10-17 起生效);
+6. 我自己写或你生成的骨架,文件头不需要写 AI 声明,统一见 README「诚信声明」;
 7. 不知道的项目约定,提醒我查《Board2TeX_团队分工.md》§2,不要编造。
 
 ---

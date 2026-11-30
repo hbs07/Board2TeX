@@ -13,7 +13,6 @@
 
     这样无论是先打开主窗口、还是先弹预览,都不会踩到这个顺序坑。
 
-AI 辅助说明: 见 README「诚信声明」。
 """
 
 from __future__ import annotations

@@ -11,7 +11,6 @@
     data/layout_check/annotated.png 生成;
     示例图 5 行板书被单独框住(2 行公式为红框),编号从上到下递增。
 
-AI 辅助说明: 见 README「诚信声明」。
 """
 
 from __future__ import annotations

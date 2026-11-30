@@ -8,8 +8,6 @@
     本机装有 xelatex 时 result.pdf 一并生成。
     示例图 assets/test_text.png 有 5 行(3 行英文 + 2 行公式),应得到 5 个区域/块。
 
-AI 辅助说明: 见 README「诚信声明」。
-
 冻结的模块调用链(每一步的数据结构见各模块文件头):
     pipeline(image_path)
       = preprocess(image_path)            # A  + B 的 enhance

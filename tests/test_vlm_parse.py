@@ -1,7 +1,6 @@
 # -*- coding: utf-8 -*-
 """tests/test_vlm_parse.py —— 视觉模型输出解析的单元测试(不联网)
 
-AI 辅助说明: 见 README「诚信声明」。
 """
 
 from __future__ import annotations

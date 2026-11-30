@@ -13,7 +13,6 @@
 
 调用的是 OpenAI 兼容的 /chat/completions 接口。
 
-AI 辅助说明: 见 README「诚信声明」。
 """
 
 from __future__ import annotations

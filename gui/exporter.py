@@ -5,8 +5,6 @@
     python -c "from gui.exporter import has_xelatex; print(has_xelatex())"
     期望: True(装了 TeX Live/MiKTeX 的机器)。
 
-AI 辅助说明: 见 README「诚信声明」。
-
 设计约束(改前先看):
     本文件**不 import PyQt5**——main.py 的命令行模式也要用 compile_pdf,
     保证纯命令行环境(无显示器/无 GUI)可编译 PDF。

@@ -3,7 +3,6 @@
 
 笔记存的是 LaTeX 正文,可多次追加;预览时套上模板编译成 PDF 看效果。
 
-AI 辅助说明: 见 README「诚信声明」。
 """
 
 from __future__ import annotations

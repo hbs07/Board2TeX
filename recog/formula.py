@@ -8,8 +8,6 @@
     第二次起: 模型走本地缓存,几秒~几十秒出结果。
     **Week 6 前必须完成一次成功运行,demo 现场绝不第一次跑。**
 
-AI 辅助说明: 见 README「诚信声明」。
-
 数据流(冻结接口):
     B 的 Region["image"](一行图) -> recognize_formula(img) -> (LaTeX, 置信度)
 

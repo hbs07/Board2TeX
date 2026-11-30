@@ -11,7 +11,6 @@
     xpassed = 已经做完了 -> 提醒 A 删掉这条测试的 xfail 标记
     failed  = 做了但没达标(真问题,去找负责人)
 
-AI 辅助说明: 见 README「诚信声明」。
 """
 
 from __future__ import annotations

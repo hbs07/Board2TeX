@@ -14,7 +14,6 @@ tests/test_acceptance.py 管)。
     3. 确实需要改接口时,由 A 统一改「生产代码 + 分工文档 + 本文件」三处,
        并在群里通知全组,不允许单人直接改。
 
-AI 辅助说明: 见 README「诚信声明」。
 """
 
 from __future__ import annotations

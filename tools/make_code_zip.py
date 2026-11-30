@@ -13,7 +13,6 @@
 
 解压后按 RUNNING.md 安装依赖并运行。
 
-AI 辅助说明: 见 README「诚信声明」。
 """
 
 from __future__ import annotations

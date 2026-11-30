@@ -6,7 +6,6 @@
     eval/labels.csv          —— 真实照片的人工试跑记录(可用率用),
                                 列: image,usable_after_edits
 
-AI 辅助说明: 见 README「诚信声明」。
 """
 
 from __future__ import annotations

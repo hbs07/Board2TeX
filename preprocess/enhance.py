@@ -7,8 +7,6 @@
     data/enhance_check/ 下生成 gray.png / norm.png / binary.png / crop.png
     其中 crop.png 四边贴合内容,没有大片空白边;肉眼核对即可。
 
-AI 辅助说明: 见 README「诚信声明」。
-
 数据流(接口已冻结,只填函数体,不改签名):
     load_image(A) -> to_gray -> normalize -> binarize -> crop_content
     输入 bgr    : np.ndarray, 形状 (H, W, 3), uint8, BGR, 长边 <= 1600

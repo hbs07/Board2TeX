@@ -13,7 +13,6 @@
     只用来验证"算法链路是否正确",不代表手机拍的真实板书;
     真实照片的可用率用 eval/run_eval.py --mode manual 另算(见 D 的分工文档 §6)。
 
-AI 辅助说明: 见 README「诚信声明」。
 """
 
 from __future__ import annotations

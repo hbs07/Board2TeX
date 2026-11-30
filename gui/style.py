@@ -14,7 +14,6 @@
     3. 属性选择器 QPushButton[class="primary"] 依赖 setProperty("class", ...),
        属性必须在控件 polish 之前设置(本项目的按钮都是在创建时设的)。
 
-AI 辅助说明: 见 README「诚信声明」。
 """
 
 from __future__ import annotations

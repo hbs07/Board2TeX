@@ -9,7 +9,6 @@
     pdftoppm  —— PDF 转 PNG(poppler,texlive 自带的版本里有)。
     两者缺一时给出明确提示,不会静默退回显示源码。
 
-AI 辅助说明: 见 README「诚信声明」。
 """
 
 from __future__ import annotations

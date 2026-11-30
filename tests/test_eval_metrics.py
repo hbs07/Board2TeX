@@ -4,7 +4,6 @@
 跑法:
     python -m pytest -q tests/test_eval_metrics.py
 
-AI 辅助说明: 见 README「诚信声明」。
 """
 
 from __future__ import annotations

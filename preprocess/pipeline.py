@@ -8,8 +8,6 @@
     bgr.png(缩放后原图)和 binary.png(二值图)。
     binary.png 应为"整页裁剪过的二值图"(只有 0/255,四周空白已裁掉)。
 
-AI 辅助说明: 见 README「诚信声明」。
-
 冻结接口(Week 6 起不改,下游 layout/compose 依赖):
     load_image(path) -> np.ndarray        # BGR, 长边 <= MAX_SIDE(1600)
     preprocess(path) -> {"binary": 二值图, "bgr": 缩放后 BGR 图}

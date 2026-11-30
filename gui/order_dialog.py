@@ -6,7 +6,6 @@
     - 「按文件名」恢复导入时的默认顺序;
     - 确定后主窗口按新顺序重排页面,不需要重新识别。
 
-AI 辅助说明: 见 README「诚信声明」。
 """
 
 from __future__ import annotations

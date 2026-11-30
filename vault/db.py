@@ -11,7 +11,6 @@
 验证命令:
     python -m pytest -q -k notes
 
-AI 辅助说明: 见 README「诚信声明」。
 """
 
 from __future__ import annotations

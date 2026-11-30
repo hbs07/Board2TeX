@@ -11,7 +11,6 @@
     - Qt 窗口图标(gui/main_window.py 启动时加载);
     - Windows 桌面快捷方式的图标(快捷方式指向同一个 .ico)。
 
-AI 辅助说明: 见 README「诚信声明」。
 """
 
 from __future__ import annotations

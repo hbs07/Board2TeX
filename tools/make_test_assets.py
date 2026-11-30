@@ -16,7 +16,6 @@
     这张图是"理想板书"(纯白底、无透视、无阴影),用来测算法正确性;
     真实照片样例放 assets/photos/,不要混用。
 
-AI 辅助说明: 见 README「诚信声明」。
 """
 
 from __future__ import annotations

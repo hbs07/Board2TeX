@@ -7,8 +7,6 @@
     data/layout_check/annotated.png 里每个句子被绿/红框单独框住,
     框的数量 = 板书行数,从上到下编号 0,1,2,...
 
-AI 辅助说明: 见 README「诚信声明」。
-
 数据流(接口已冻结,只填函数体,不改签名):
     enhance 的二值图 -> ensure_foreground_white -> split_lines
     -> (每行) classify_line -> 组装 Region 列表(analyze_layout)

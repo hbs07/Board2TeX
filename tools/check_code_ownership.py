@@ -12,7 +12,6 @@
 有 git 时以 `git ls-files '*.py'` 为准;解压后的代码包没有 .git,
 则遍历代码目录(此时不检查"残留条目")。
 
-AI 辅助说明: 见 README「诚信声明」。
 """
 
 from __future__ import annotations

@@ -6,7 +6,6 @@
 期望结果: data/layout_check/annotated.png 生成,绿框=text,红框=formula,
           框左上角标 "序号:类型"。
 
-AI 辅助说明: 见 README「诚信声明」。
 """
 
 from __future__ import annotations

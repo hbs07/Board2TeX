@@ -8,8 +8,6 @@
     装了的话可顺手编译验证模板本身没有语法问题:
         xelatex -interaction=nonstopmode -output-directory data/compose_check data/compose_check/empty.tex
 
-AI 辅助说明: 见 README「诚信声明」。
-
 说明:
     MVP 边界 = 英文+公式混排,所以用 article 即可(pdflatex/xelatex 均可编译)。
     日后若板书出现中文,再换成 ctexart + xelatex(记入 Future Work,现在不动)。

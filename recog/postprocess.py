@@ -6,8 +6,6 @@
 期望结果:
     打印 3 组"输入 -> 输出",与注释里的期望完全一致。
 
-AI 辅助说明: 见 README「诚信声明」。
-
 两条路线,别混用:
     文字行: PaddleOCR 出的是"普通文本",进 .tex 前必须 escape_latex,
             否则 50% 会被 LaTeX 当成注释、& 直接编译报错;
@@ -47,7 +45,7 @@ UNICODE_FIXES = {
 
 
 def escape_latex(s: str) -> str:
-    """把 OCR 出的普通文本转义成可安全放进 .tex 的文本。
+    r"""把 OCR 出的普通文本转义成可安全放进 .tex 的文本。
 
     两步: 先逐字符转义 LaTeX 特殊符号,再把 OCR 常见的 Unicode 字符
     换成 LaTeX 写法(顺序不能反——否则后插入的 $...$ 会被当成普通 $ 转义掉)。

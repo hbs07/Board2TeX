@@ -11,7 +11,6 @@
     data/eval/results.json  逐行明细(排查用)
     data/eval/manual.txt    人工可用率(manual 模式)
 
-AI 辅助说明: 见 README「诚信声明」。
 """
 
 from __future__ import annotations
