@@ -18,6 +18,7 @@ env/
 data/
 example/
 vlm.local.json
+final/02_code/*.zip
 *.db
 preview.png
 eval/labels.csv
