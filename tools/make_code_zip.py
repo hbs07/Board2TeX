@@ -1,15 +1,17 @@
 # -*- coding: utf-8 -*-
-"""tools/make_code_zip.py —— 生成课程提交用的代码 zip(维护: A 胡秉善)
+"""tools/make_code_zip.py —— 生成课程提交用的核心代码 zip（维护: A 胡秉善）
 
 用法:
     python tools/make_code_zip.py [输出路径]
 
 默认产物:
-    final/02_code/Board2TeX_code.zip
+    final/02_Source_Code/TeamXX_Source_Code.zip
 
-打包原则:
-    只放"能复现项目"的源码/测试/工具/样例, 不放虚拟环境、运行产物、
-    本地密钥(vlm.local.json)。解压后按 README 装依赖即可跑。
+课程要求（Team Project Criteria）:
+    "Only need to submit the core code, no dataset, results..."
+    因此只打包源码与运行说明，不放 assets/、data/、docs/、tests/、tools/。
+
+解压后按 RUNNING.md 安装依赖并运行。
 
 AI 辅助说明: 见 README「诚信声明」。
 """
@@ -21,18 +23,61 @@ import sys
 import zipfile
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-DEFAULT_OUT = os.path.join(ROOT, "final", "02_code", "Board2TeX_code.zip")
+DEFAULT_OUT = os.path.join(ROOT, "final", "02_Source_Code",
+                           "TeamXX_Source_Code.zip")
 
+# 核心代码目录（不含 tests/tools/assets/docs）
 INCLUDE_DIRS = ["preprocess", "layout", "recog", "compose", "gui",
-                "vault", "eval", "tests", "tools", "assets"]
-INCLUDE_FILES = ["main.py", "config.py", "requirements.txt", "README.md",
-                 "pytest.ini", ".gitignore",
-                 "final/04_member_guides/代码归属与互审表.md"]
+                "vault", "eval"]
+INCLUDE_FILES = ["main.py", "config.py", "requirements.txt"]
 
 EXCLUDE_DIRS = {"__pycache__", ".pytest_cache", ".venv_b2t", ".venv",
                 "data", "example", "final"}
-EXCLUDE_SUFFIX = {".pyc", ".pyo", ".db", ".sqlite", ".zip", ".exe"}
+EXCLUDE_SUFFIX = {".pyc", ".pyo", ".db", ".sqlite", ".zip", ".exe", ".csv"}
 EXCLUDE_NAMES = {"vlm.local.json", "board2tex.db"}
+
+ZIP_README = """# Board2TeX — core source code
+
+Whiteboard photo → compilable LaTeX (image preprocessing, layout analysis,
+OCR/formula recognition, LaTeX composition, desktop GUI, notes, evaluation).
+
+## Structure
+
+    main.py            pipeline() and CLI
+    config.py          global constants
+    preprocess/        image loading, CLAHE, Otsu, cropping
+    layout/            line segmentation and text/formula classification
+    recog/             PaddleOCR / pix2tex wrappers, LaTeX escaping, optional VLM
+    compose/           template and Block -> LaTeX
+    gui/               PyQt5 GUI, live preview, export, notes dialog
+    vault/             SQLite notes
+    eval/              metrics and evaluation entry
+
+## Requirements
+
+Python 3.12; install dependencies:
+
+    pip install -r requirements.txt
+
+PDF export needs xelatex (TeX Live / MiKTeX); live preview also uses pdftoppm
+(usually included with TeX Live).
+
+## Run
+
+    python main.py <board_photo> <output_dir>
+    # result.tex, and result.pdf if xelatex is available
+
+    python -m gui.main_window
+
+## Notes
+
+- Per course requirement, this package contains core code only:
+  no datasets, test images, results, tests or documentation.
+- AI recognition (handwriting / two-column) is optional and needs:
+      B2T_VLM_API_KEY, B2T_VLM_BASE_URL, B2T_VLM_MODEL
+  Without them the app falls back to the local PaddleOCR + pix2tex path.
+- Never commit API keys; keep them in environment variables.
+"""
 
 
 def _should_skip(path: str) -> bool:
@@ -74,6 +119,8 @@ def main() -> int:
             arcname = os.path.relpath(path, ROOT).replace("\\", "/")
             zf.write(path, arcname)
             count += 1
+        zf.writestr("README.md", ZIP_README)
+        count += 1
 
     size_mb = os.path.getsize(out) / 1024 / 1024
     print(f"已生成 {out}")

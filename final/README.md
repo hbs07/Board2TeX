@@ -1,65 +1,100 @@
 # 期末提交材料 · Board2TeX
 
-> 依据课堂要求（Team Project 期末页）整理：
+> 依据课程 **Team Project Criteria**（Submission Requirements）整理：
 >
 > - **Final-term 70%** = Report **10%** + Code **40%** + Presentation **50%**
-> - **提交时间**：Slides **12 月 13 日**；Report & Code **12 月 14 日**
-> - **答辩**：**14 分钟** = 12 分钟展示 + 2 分钟 Q&A
-> - **时间地点**：12/14、12/17、12/21、12/24；周一 16:10–17:45 E13-505，周四 18:30–20:05 H6-301
-> - **TA**：Yanqing Shi（shiyanqing@westlake.edu.cn）
+> - 提交：**Slides 12 月 13 日**；**Report / AI_USAGE.md / Code 12 月 14 日**
+> - 答辩：**14 分钟**（12 分钟展示 + 2 分钟 Q&A），时间严格控制
+> - 时间地点：12/14、12/17、12/21、12/24；周一 16:10–17:45 E13-505，周四 18:30–20:05 H6-301
+> - TA：Yanqing Shi（shiyanqing@westlake.edu.cn）
+> - 逾期 PPT 不接受，且会扣分
 
 ---
 
-## 目录结构
+## 官方目录结构（TeamXX = 队号，提交前替换）
+
+```
+TeamXX_Board2TeX/
+├── 01_Report/
+│   └── TeamXX_Report.pdf          # ≤ 2 页
+├── 02_Source_Code/
+│   └── TeamXX_Source_Code.zip     # 仅核心代码，无 dataset/results
+├── 03_AI_Usage/
+│   └── AI_USAGE.md
+└── 04_Presentation/
+    └── TeamXX_Presentation.pptx
+```
+
+本仓库的 `final/` 对应上述结构：
 
 ```
 final/
-├── README.md                 # 本文件：要求、清单、命名
-├── 01_report/                # 报告材料（10%）
-│   ├── README.md             # 材料清单 + 现有文档索引
-│   └── 最终报告大纲.md        # 建议章节与素材来源
-├── 02_code/                  # 代码（40%）
-│   └── README.md             # 打包范围、运行方式、脚本用法
-├── 03_slides/                # 演示（50%）
-│   └── 12分钟答辩大纲.md      # 时间分配 + 每页要点
-└── 04_member_guides/         # 每人一份（答辩自查）
-    ├── 答辩代码清单_A.md
-    ├── 答辩代码清单_B.md
-    ├── 答辩代码清单_C.md
-    ├── 答辩代码清单_D.md
-    └── 代码归属与互审表.md    # 每个 .py 的主讲 + 互审（自动检查）
+├── README.md
+├── 01_Report/
+│   ├── README.md                  # 报告材料说明
+│   └── 最终报告大纲.md             # ≤2 页报告的结构与素材
+├── 02_Source_Code/
+│   ├── README.md                  # 打包范围与验收
+│   └── TeamXX_Source_Code.zip     # 由 tools/make_code_zip.py 生成（gitignore）
+├── 03_AI_Usage/
+│   └── AI_USAGE.md
+└── 04_Presentation/
+    └── 12分钟答辩大纲.md           # 转成 TeamXX_Presentation.pptx
 ```
+
+> 个人答辩代码清单在 `docs/03-report/member-guides/`（内部材料，不进提交包）。
+
+---
+
+## 评分点对照
+
+### Report（10 分，≤2 页）
+
+| Criterion | Points |
+|---|---|
+| Project Overview and Objectives | 2 |
+| System Architecture and Design | 2 |
+| Explanation of Key Code Modules and Implementation | 4 |
+| Instructions for Running the Project | 2 |
+
+### Code（40 分）
+
+| Criterion | Points |
+|---|---|
+| Functionality and Completeness | 15 |
+| OOP and Modular Design | 10 |
+| Code Readability and Maintainability | 8 |
+| Appropriate Use of AI Tools and Understanding of Code | 7 |
+
+### Presentation（50 分）
+
+| Criterion | Points |
+|---|---|
+| Project Innovation and Practicality | 15 |
+| Project Planning and Completeness | 10 |
+| Presentation Quality | 10 |
+| Project Demonstration and Functionality | 10 |
+| Q&A and Understanding of the Project | 5 |
+
+---
 
 ## 提交前检查清单
 
-- [ ] **12/13**：slides 导出 PDF 并提交（按课程平台要求命名）
-- [ ] **12/14**：报告 PDF + 代码 zip 提交
-- [ ] 代码 zip 在干净目录解压后能按 README 跑通（至少 `python -m pytest -q`）
-- [ ] `python tools/check_code_ownership.py` 通过（每个 .py 都有主讲+互审）
-- [ ] 报告里写清：系统架构、评估数据与口径、AI 辅助声明
-- [ ] 演示现场自带样例图片与一份已导出的 PDF（防止现场网络/API 不可用）
-- [ ] 每人能讲自己那份 `04_member_guides` 里的 3 个函数
+- [ ] **12/13**：`TeamXX_Presentation.pptx` 按时提交（逾期不收）
+- [ ] **12/14**：`TeamXX_Report.pdf`（≤2 页）提交
+- [ ] **12/14**：`TeamXX_Source_Code.zip` 提交（仅核心代码）
+- [ ] **12/14**：`AI_USAGE.md` 提交
+- [ ] 队号 `XX` 已全部替换
+- [ ] 代码 zip 解压后按 `README.md` 能跑
+- [ ] 报告写清架构、关键模块、运行方式（对应 10 分表）
+- [ ] 代码归属/互审覆盖检查通过（内部质量保障）
 
-## 命名建议
+---
 
-| 材料 | 建议文件名 |
-|---|---|
-| 报告 | `Board2TeX_Report.pdf` |
-| 代码 | `Board2TeX_code.zip` |
-| 演示 | `Board2TeX_Slides.pdf` |
-
-## 代码打包
+## 生成命令
 
 ```powershell
-python tools/make_code_zip.py
-# 产物: final/02_code/Board2TeX_code.zip（已自动排除虚拟环境、data、缓存、密钥）
+python tools/make_code_zip.py        # final/02_Source_Code/TeamXX_Source_Code.zip
+python tools/check_code_ownership.py # 每个 .py 都有主讲+互审
+python -m pytest -q                  # 43 passed
 ```
-
-## 答辩分工（速查）
-
-| 人 | 主讲内容 | 自查文档 |
-|---|---|---|
-| A 胡秉善 | 项目概述、架构、集成/预览/导出、演示 | `04_member_guides/答辩代码清单_A.md` |
-| B 郭佳欣 | 图像增强、切行、分类 | `04_member_guides/答辩代码清单_B.md` |
-| C 陶谱州 | OCR/公式识别、LaTeX 合成 | `04_member_guides/答辩代码清单_C.md` |
-| D 李若宸 | 编辑/合并/撤销、笔记、评估 | `04_member_guides/答辩代码清单_D.md` |

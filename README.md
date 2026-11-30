@@ -170,12 +170,12 @@ python -m eval.run_eval --mode manual  # 实拍可用率（按 eval/labels.csv�
 - 提案与分工：[docs/01-proposal/](docs/01-proposal/)、[docs/02-roles/](docs/02-roles/)
 - 期中材料（归档）：[docs/03-report/midterm/](docs/03-report/midterm/)
 - 问题与改进记录：[docs/03-report/Board2TeX_问题与改进记录.md](docs/03-report/Board2TeX_问题与改进记录.md)
-- 答辩代码清单（索引，详细版在 `final/04_member_guides/`）：[docs/03-report/Board2TeX_答辩代码清单.md](docs/03-report/Board2TeX_答辩代码清单.md)
+- 答辩代码清单（索引，详细版在 `docs/03-report/member-guides/`）：[docs/03-report/Board2TeX_答辩代码清单.md](docs/03-report/Board2TeX_答辩代码清单.md)
 - 评估报告：[docs/03-report/Board2TeX_评估报告.md](docs/03-report/Board2TeX_评估报告.md)
 - AI 辅导指南：[docs/04-ai-guides/](docs/04-ai-guides/)
 - 环境安装：[docs/05-setup/环境安装指南.md](docs/05-setup/环境安装指南.md)
 - **期末提交材料（报告/代码/演示/个人清单）：[final/](final/)**
-- 代码归属与互审表：[final/04_member_guides/代码归属与互审表.md](final/04_member_guides/代码归属与互审表.md)
+- 代码归属与互审表：[docs/03-report/member-guides/代码归属与互审表.md](docs/03-report/member-guides/代码归属与互审表.md)
 - 协作规范：[.github/pull_request_template.md](.github/pull_request_template.md)
 
 ## 团队

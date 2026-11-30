@@ -5,7 +5,7 @@
     python tools/check_code_ownership.py
 
 规则:
-    1. `final/04_member_guides/代码归属与互审表.md` 必须覆盖仓库里所有 .py 文件;
+    1. `docs/03-report/member-guides/代码归属与互审表.md` 必须覆盖仓库里所有 .py 文件;
     2. 主讲/互审必须是 A/B/C/D,且不能是同一人;
     3. 存在未覆盖文件、无效角色、或表中残留已删除文件时返回非零退出码。
 
@@ -23,7 +23,7 @@ import subprocess
 import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-DOC = os.path.join(ROOT, "final", "04_member_guides", "代码归属与互审表.md")
+DOC = os.path.join(ROOT, "docs", "03-report", "member-guides", "代码归属与互审表.md")
 ROLES = {"A", "B", "C", "D"}
 CODE_DIRS = ["preprocess", "layout", "recog", "compose", "gui",
              "vault", "eval", "tests", "tools"]

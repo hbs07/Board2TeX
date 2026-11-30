@@ -1,15 +1,15 @@
 # Board2TeX 答辩代码清单（索引）
 
-> 详细版已按人拆分到 **[final/04_member_guides/](../../final/04_member_guides/)**：
+> 详细版已按人拆分到 **[docs/03-report/member-guides/](member-guides/)**：
 >
-> - [A · 组长](../../final/04_member_guides/答辩代码清单_A.md)
-> - [B · 图像增强与版面](../../final/04_member_guides/答辩代码清单_B.md)
-> - [C · 识别与合成](../../final/04_member_guides/答辩代码清单_C.md)
-> - [D · 应用与评估](../../final/04_member_guides/答辩代码清单_D.md)
+> - [A · 组长](member-guides/答辩代码清单_A.md)
+> - [B · 图像增强与版面](member-guides/答辩代码清单_B.md)
+> - [C · 识别与合成](member-guides/答辩代码清单_C.md)
+> - [D · 应用与评估](member-guides/答辩代码清单_D.md)
 >
 > 本文只保留“所有人都要懂”的公共部分和分工索引。
 > 每个代码文件的主讲/互审见
-> [代码归属与互审表](../../final/04_member_guides/代码归属与互审表.md)（有自动检查）。
+> [代码归属与互审表](member-guides/代码归属与互审表.md)（有自动检查）。
 
 ---
 
@@ -75,10 +75,10 @@ python main.py assets/test_text.png data/exports
 
 | 人 | 主讲 | 详细清单 | 三个必讲函数 |
 |---|---|---|---|
-| A 胡秉善 | 架构、集成、预览/导出、演示 | [A](../../final/04_member_guides/答辩代码清单_A.md) | `pipeline` / `compile_pdf` / `PreviewPane._compile_latest` |
-| B 郭佳欣 | 增强、切行、分类 | [B](../../final/04_member_guides/答辩代码清单_B.md) | `split_lines` / `classify_line` / `ensure_foreground_white` |
-| C 陶谱州 | OCR/公式、转义、合成 | [C](../../final/04_member_guides/答辩代码清单_C.md) | `recognize` / `escape_latex` / `build_body` |
-| D 李若宸 | 编辑/合并/撤销、笔记、评估 | [D](../../final/04_member_guides/答辩代码清单_D.md) | `append_to_note` / `_on_block_edited` / `cer` |
+| A 胡秉善 | 架构、集成、预览/导出、演示 | [A](member-guides/答辩代码清单_A.md) | `pipeline` / `compile_pdf` / `PreviewPane._compile_latest` |
+| B 郭佳欣 | 增强、切行、分类 | [B](member-guides/答辩代码清单_B.md) | `split_lines` / `classify_line` / `ensure_foreground_white` |
+| C 陶谱州 | OCR/公式、转义、合成 | [C](member-guides/答辩代码清单_C.md) | `recognize` / `escape_latex` / `build_body` |
+| D 李若宸 | 编辑/合并/撤销、笔记、评估 | [D](member-guides/答辩代码清单_D.md) | `append_to_note` / `_on_block_edited` / `cer` |
 
 ---
 
