@@ -31,8 +31,10 @@ TeamXX_Board2TeX/
 final/
 ├── README.md
 ├── 01_Report/
-│   ├── TeamXX_Report.tex            # LaTeX 源文件
-│   ├── TeamXX_Report.pdf            # 编译产物（≤2 页）
+│   ├── TeamXX_Report.tex            # 英文 LaTeX 源文件
+│   ├── TeamXX_Report.pdf            # 英文 PDF（≤2 页）
+│   ├── TeamXX_Report_zh.tex         # 中文 LaTeX 源文件
+│   ├── TeamXX_Report_zh.pdf         # 中文 PDF（≤2 页）
 │   ├── README.md                    # 报告材料说明
 │   └── 最终报告大纲.md               # 结构与素材
 ├── 02_Source_Code/
