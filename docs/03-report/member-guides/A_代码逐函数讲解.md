@@ -493,3 +493,210 @@ return "\n\n\\newpage\n\n".join(pages)
 - [ ] 解释为什么预览用 pdflatex、导出用 xelatex；
 - [ ] 解释 `_rebuild_tex` 在哪些地方调用；
 - [ ] 解释中文路径、Qt/torch 顺序、本地慢三个坑。
+
+---
+
+# 8. 全函数返回值速查
+
+> GUI 槽函数/绘图函数大多数**返回 None**，这是正常的：
+> 它们通过修改 `self` 状态、发 Qt 信号、写文件来“返回结果”。
+> 真正有返回值的函数，下面逐个标出。
+
+## 8.1 `main.py`
+
+| 函数 | 返回 |
+|---|---|
+| `pipeline(image_path)` | `tuple[dict, list[dict], dict]`：`(pre, regions, doc)` |
+
+## 8.2 `preprocess/pipeline.py`
+
+| 函数 | 返回 |
+|---|---|
+| `_decode_image(path)` | `np.ndarray | None`；BGR 三通道，读失败返回 `None` |
+| `load_image(path, max_side)` | `np.ndarray`，BGR `uint8`，长边 ≤ max_side；文件不存在抛 `FileNotFoundError`，坏图抛 `ValueError` |
+| `preprocess(path)` | `dict`：`{"binary": 2D uint8 二值图, "bgr": 3D uint8 BGR 图}` |
+
+## 8.3 `gui/exporter.py`
+
+| 函数 | 返回 |
+|---|---|
+| `run_hidden(cmd, **kwargs)` | `subprocess.CompletedProcess` |
+| `has_xelatex()` | `bool` |
+| `has_pdflatex()` | `bool` |
+| `compile_pdf(...)` | `str`：生成的 PDF 路径；失败抛 `RuntimeError` |
+| `export_tex(doc, path)` | `None`；写 UTF-8 文件 |
+
+## 8.4 `gui/main_window.py`
+
+### 顶层辅助/worker
+
+| 函数/方法 | 返回 |
+|---|---|
+| `_icon_path()` | `str` |
+| `_natural_key(path)` | `list[int | str]`，用于 `sorted(key=...)` |
+| `ndarray_to_qpixmap(img)` | `QPixmap` |
+| `_LocalRecognitionWorker.__init__` | `None` |
+| `_LocalRecognitionWorker.start()` | `None`；启动线程 |
+| `_LocalRecognitionWorker.join(timeout)` | `None` |
+| `_LocalRecognitionWorker._run()` | `None`；结果通过 `succeeded/failed/progress/done` 信号发出 |
+
+### MainWindow 构造/界面
+
+| 方法 | 返回 |
+|---|---|
+| `__init__` | `None` |
+| `_build_ui` | `None` |
+| `_add_card_shadow(card)` | `None` |
+
+### MainWindow 编辑区
+
+| 方法 | 返回 |
+|---|---|
+| `show_blocks` | `None` |
+| `_clear_editor` | `None` |
+| `_on_block_edited(order, text)` | `None` |
+| `_current_body` | `str`：按页拼好的 LaTeX 正文（不含模板头尾） |
+| `_rebuild_tex` | `None`；写入 `self.doc["tex_source"]` |
+
+### MainWindow 结构操作
+
+| 方法 | 返回 |
+|---|---|
+| `_move_block(order, delta)` | `None` |
+| `_push_undo` | `None` |
+| `_clear_undo` | `None` |
+| `_update_undo_btn` | `None` |
+| `_undo` | `None` |
+| `_merge_row(order)` | `None` |
+| `_delete_block(order)` | `None` |
+| `_merge_page(page_index)` | `None` |
+| `_split_page(order)` | `None` |
+
+### MainWindow 导入/识别
+
+| 方法 | 返回 |
+|---|---|
+| `on_import` | `None` |
+| `_load_pixmaps(paths)` | `None`；追加 `_image_pixmaps` |
+| `on_add_images` | `None` |
+| `on_reorder_images` | `None` |
+| `_apply_page_order(order)` | `None` |
+| `on_view_image` | `None` |
+| `_engine_mode` | `str`：`"auto" | "local" | "ai"` |
+| `on_recognize` | `None` |
+| `on_run` | `None` |
+| `_start_local_recognition(paths, append)` | `None` |
+| `_on_local_succeeded(result)` | `None` |
+| `_on_local_failed(name, message)` | `None` |
+| `_on_local_finished` | `None` |
+| `on_ai_recognize` | `None` |
+| `_ai_recognize_paths(paths)` | `list[dict] | None`：每个元素是一张图的 `Document`；失败 `None` |
+
+### MainWindow 预览/导出/笔记
+
+| 方法 | 返回 |
+|---|---|
+| `_get_db` | `sqlite3.Connection` |
+| `closeEvent(event)` | `None` |
+| `_update_result_title` | `None` |
+| `on_preview` | `None` |
+| `on_export_tex` | `None` |
+| `on_export_pdf` | `None` |
+| `on_save_note` | `None` |
+| `on_show_notes` | `None` |
+
+## 8.5 `gui/preview_pane.py`
+
+| 函数/方法 | 返回 |
+|---|---|
+| `_Signals` | 无普通方法；只有 `done(int, list, int)` / `failed(int, str)` 信号 |
+| `_CompileTask.__init__` | `None` |
+| `_CompileTask.run` | `None`；通过 signals 发结果 |
+| `PreviewPane.__init__` | `None` |
+| `_build_ui` | `None` |
+| `clear` | `None` |
+| `schedule(tex_source)` | `None`；启动 300ms 定时器 |
+| `compile_now(tex_source)` | `None`；立即触发 |
+| `shutdown` | `None` |
+| `_compile_latest` | `None` |
+| `_clean_old_dirs(keep)` | `None` |
+| `_on_done(generation, pages, width)` | `None` |
+| `_on_failed(generation, message)` | `None` |
+| `_clear_pages` | `None` |
+| `_target_width` | `int` |
+| `_dpr` | `float` |
+| `_target_pixel_width` | `int` |
+| `_render_pages` | `None` |
+| `_sharpen` | `None` |
+| `_set_zoom(value)` | `None` |
+| `resizeEvent(event)` | `None` |
+| `_open_large` | `None` |
+
+## 8.6 `gui/preview.py`
+
+| 函数 | 返回 |
+|---|---|
+| `_clean(out_dir, pattern)` | `None` |
+| `export_preview_pdf(doc, out_dir, engine)` | `str`：PDF 路径；失败抛 `RuntimeError` |
+| `render_pdf_pages(pdf_path, out_dir, dpi, width_px)` | `list[str]`：按页序的 PNG 路径 |
+| `_page_number(path)` | `int` |
+| `create_preview_dialog(parent, doc)` | `QDialog` |
+| `show_compiled_preview(parent, doc)` | `None` |
+
+## 8.7 GUI 辅助
+
+| 文件/函数 | 返回 |
+|---|---|
+| `image_view.ImageDialog.__init__` | `None` |
+| `ImageDialog._show_index` | `None` |
+| `ImageDialog._step` | `None` |
+| `ImageDialog._set_scale` | `None` |
+| `ImageDialog._fit_to_window` | `None` |
+| `ImageDialog._render` | `None` |
+| `show_image_dialog` | `None` |
+| `order_dialog.OrderDialog.__init__` | `None` |
+| `OrderDialog._renumber` | `None` |
+| `OrderDialog._move` | `None` |
+| `OrderDialog._reset` | `None` |
+| `OrderDialog.order` | `list[int]`：原索引顺序 |
+| `style.apply_theme(app)` | `None` |
+| `torch_preload` | 无函数；import 副作用 |
+
+## 8.8 测试
+
+| 文件/函数 | 返回 |
+|---|---|
+| `test_contracts.py` 中所有 `test_*` | `None`；靠 `assert` 判失败 |
+| `_assert_region` / `_assert_block` | `None`；失败抛 `AssertionError` |
+| `_two_line_binary` | `np.ndarray` |
+| `_fake_regions` | `list[dict]` |
+| `test_acceptance.py` 中所有 `test_*` | `None` |
+| `test_code_ownership.test_every_code_file_has_owner_and_reviewer` | `None` |
+
+## 8.9 工具/归档
+
+| 函数 | 返回 |
+|---|---|
+| `check_env.log` | `None` |
+| `check_env.run` | `tuple[int, str]`：退出码 + stdout/stderr |
+| `check_env.venv_python` | `Path` |
+| `check_env.phase0/1/2/2b/3` | `bool` |
+| `check_env.phase4` | `None` |
+| `check_env.write_report` | `None` |
+| `check_env.main` | 不返回；`sys.exit(0/1)` |
+| `check_code_ownership.parse_mapping` | `dict[str, tuple[str, str]]` |
+| `_has_git` | `bool` |
+| `_git_files` / `_walk_files` / `list_code_files` | `list[str]` |
+| `check` | `dict`：total/mapped/missing/stale/invalid |
+| `main` | `int`：0 成功，1 失败 |
+| `make_code_zip._should_skip` | `bool` |
+| `_iter_files` | generator，逐个 `yield str` |
+| `make_code_zip.main` | `int` |
+| `make_eval_assets.render_board` | `None` |
+| `make_eval_assets.main` | `None` |
+| `make_icon.main` | `None` |
+| `make_test_assets.make_board` | `str`：图片路径 |
+| `make_midterm_pptx.add_textbox/add_shape/add_bullets` | 对应的 python-pptx shape 对象 |
+| `_set_run_font/_fill_text/set_notes` | `None` |
+| `build/new_slide` | python-pptx slide 对象 |
+| `main` | `None` |
