@@ -1,0 +1,186 @@
+\documentclass[10pt]{article}
+\usepackage[a4paper,margin=1.85cm]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{enumitem}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning}
+\usepackage[hidelinks]{hyperref}
+\usepackage{xcolor}
+\usepackage{titlesec}
+
+\titleformat{\section}{\normalfont\large\bfseries}{\thesection}{0.6em}{}
+\titlespacing*{\section}{0pt}{6pt plus 1pt}{3pt}
+\setlist[itemize]{leftmargin=1.15em,itemsep=1pt,topsep=2pt,parsep=0pt}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{3pt}
+\pagestyle{empty}
+
+\begin{document}
+
+\begin{center}
+{\Large\bfseries Board2TeX: From Whiteboard Photos to Compilable LaTeX}\\[3pt]
+{\small TeamXX \quad Hu Bingshan (A) \quad Guo Jiaxin (B) \quad Tao Puzhou (C) \quad Li Ruochen (D)}\\[1pt]
+{\footnotesize ICSP Track A, Fall 2026 \quad \url{https://github.com/hbs07/Board2TeX}}
+\end{center}
+
+\vspace{-6pt}
+
+\section{Project Overview and Objectives}
+
+Whiteboard photos are a primary record of lectures, but they are hard to search,
+reuse and archive. Transcribing mathematical content into LaTeX by hand is slow
+and error-prone. \textbf{Board2TeX} turns one or more board photos into an
+editable LaTeX document and a compiled PDF, with a human-in-the-loop review step.
+
+The first version targets a clear scope: single-column boards, English text mixed
+with formulas, and printed or neatly written content. An optional vision-model
+path handles handwritten or two-column photos. The main contributions are:
+(i) a modular pipeline with three frozen data contracts;
+(ii) dual recognition paths (local and AI) that share one document model;
+(iii) a live compiled preview plus structural editing (row/page merge, page
+breaks, undo); and (iv) a notes library and a small evaluation harness.
+
+\section{System Architecture and Design}
+
+\begin{center}
+\begin{tikzpicture}[
+  node distance=3.2mm,
+  every node/.style={font=\scriptsize},
+  box/.style={draw, rounded corners=2pt, fill=blue!6, minimum height=7mm,
+              minimum width=19mm, align=center},
+  arr/.style={-{Latex[length=1.5mm]}, thick}
+]
+\node[box] (pre) {preprocess\\\texttt{pre}};
+\node[box, right=of pre] (lay) {layout\\\texttt{regions}};
+\node[box, right=of lay] (rec) {recognition\\\texttt{blocks}};
+\node[box, right=of rec] (com) {compose\\\texttt{doc}};
+\node[box, right=of com] (gui) {GUI / export\\\texttt{tex, pdf}};
+\draw[arr] (pre) -- (lay);
+\draw[arr] (lay) -- (rec);
+\draw[arr] (rec) -- (com);
+\draw[arr] (com) -- (gui);
+\node[left=2mm of pre, font=\scriptsize] {photo};
+\end{tikzpicture}
+\end{center}
+
+The pipeline exposes three frozen structures. A \textbf{Region} is a cropped line
+with \texttt{bbox}, \texttt{type} (\texttt{text}/\texttt{formula}),
+\texttt{order}, \texttt{image} and \texttt{confidence}. A \textbf{Block} adds the
+recognized \texttt{content} and \texttt{latex}. A \textbf{Document} contains the
+ordered blocks and the final \texttt{tex\_source}. Freezing these fields lets
+modules be replaced independently and lets tests guard the interfaces.
+
+Recognition has two interchangeable paths. The local path uses PaddleOCR for
+text lines and pix2tex for formula lines; the AI path sends the preprocessed
+image to a vision-language model and parses per-line LaTeX JSON. Both produce
+the same \texttt{Block} list, so editing, preview, export and notes are shared.
+This design keeps the demo fully offline while allowing handwriting support as
+an optional feature.
+
+\begin{center}
+\small
+\begin{tabular}{@{}p{2.3cm}p{7.6cm}p{5.6cm}@{}}
+\toprule
+Module & Responsibility & Key technique \\
+\midrule
+\texttt{preprocess} & read, scale, enhance, binarize, crop & Unicode-safe decode, CLAHE, Otsu \\
+\texttt{layout} & split lines, classify text/formula & projection, fragment merge, 4 cues \\
+\texttt{recog} & OCR / formula / optional VLM & PaddleOCR, pix2tex, JSON parsing \\
+\texttt{compose} & blocks $\rightarrow$ LaTeX body & ordering, paragraphs, page breaks \\
+\texttt{gui} & edit, preview, export, structure & PyQt5, background compile, DPR \\
+\texttt{vault} & notes library & SQLite, append with \verb|\newpage| \\
+\texttt{eval} & metrics and report & CER, formula matching, usability \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\section{Key Code Modules and Implementation}
+
+\textbf{Image entry and layout.} Images are read with
+\texttt{np.fromfile} + \texttt{cv2.imdecode}, which also supports Chinese file
+names; the long side is limited to 1600\,px. Enhancement applies grayscale,
+CLAHE, Otsu thresholding and a projection-based crop. Layout normalizes the
+polarity to ``text = white'', splits lines by horizontal projection (with a
+minimum line height), and merges small fragments such as a detached subscript
+of $\sum_{k}$. Line type is classified by four cues: ink density, compactness,
+height variance and area outliers, tuned on 15 labelled lines (15/15 correct).
+
+\textbf{Recognition and composition.} Text lines are recognized by PaddleOCR
+(with compatibility for 3.x and 2.x return formats) and escaped with a
+character-level LaTeX table; formula lines are recognized by pix2tex and only
+cleaned (remove \verb|\left/\right|, collapse whitespace). The two operations
+must not be mixed: escaping a formula would break its syntax. \texttt{build\_body}
+sorts blocks by \texttt{order}, wraps formulas in \verb|$$...$$|, merges
+continuation lines, starts a new paragraph after sentence-ending punctuation or
+a capital letter, and skips empty blocks. Multiple photos are concatenated with
+\verb|\newpage|.
+
+\textbf{Application layer.} The PyQt5 GUI renders one editable field per block.
+Edits are written back immediately; the source is rebuilt before every export,
+so the PDF always reflects the reviewed text. The live preview compiles in a
+background thread with pdflatex (0.6\,s vs 3.2\,s for xelatex), debounced by
+300\,ms, and renders pages at the screen's device-pixel ratio. Structural
+operations update the page-size array: moving a row, merging two rows, merging
+two pages, and inserting a page break at any row. An undo stack restores the
+last merge/page-break. Notes are stored in SQLite and can be created and
+appended to over time.
+
+\textbf{Modularity.} Code is split into seven packages with narrow public
+functions. GUI classes such as \texttt{MainWindow}, \texttt{PreviewPane} and
+\texttt{NotesDialog} separate state, widgets and dialogs; algorithm modules are
+stateless and unit-testable. Contract tests check every frozen field.
+
+\section{Instructions for Running the Project}
+
+\begin{verbatim}
+pip install -r requirements.txt
+python main.py <board_photo> <output_dir>   # result.tex / result.pdf
+python -m gui.main_window                   # desktop GUI
+python -m pytest -q                         # 43 fast tests
+\end{verbatim}
+
+Python 3.12 is required; PDF export needs xelatex (TeX Live or MiKTeX), and
+live preview uses pdftoppm. The AI path is optional: set
+\texttt{B2T\_VLM\_API\_KEY}, \texttt{B2T\_VLM\_BASE\_URL} and
+\texttt{B2T\_VLM\_MODEL}; without them the application automatically falls back
+to the local pipeline. The same instructions are included in the source ZIP.
+
+\section{Engineering Challenges and Testing}
+
+Three issues shaped the implementation. First, Windows OpenCV cannot read
+Chinese file names through \texttt{imread}; decoding the byte stream with
+\texttt{imdecode} fixed the misleading ``file not found'' errors. Second,
+loading PyQt5 before torch crashes on Windows with a \texttt{c10.dll} failure;
+a small preload module enforces the safe import order. Third, preview rendering
+must use the screen's device-pixel ratio and hide console windows for external
+\LaTeX{} tools, otherwise text looks blurry and every edit flashes a terminal.
+
+Quality is guarded by 43 fast tests (frozen-interface contracts, acceptance
+criteria, metric and parser tests, code-ownership coverage) and two slow
+end-to-end tests with the real OCR and formula models. Every source file has a
+named owner and a different reviewer.
+
+\section{Results and Limitations}
+
+\begin{center}
+\small
+\begin{tabular}{@{}lc@{}}
+\toprule
+Metric (synthetic set: 4 boards, 15 lines) & Result \\
+\midrule
+Line count correct & 100\% \\
+Line classification correct & 100\% \\
+Text CER (lower is better) & 1.3\% \\
+Formula exact match & 50\% \\
+Formula similarity (1$-$CER) & 69.8\% \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+The table above validates the algorithmic pipeline rather than real phone
+photos. Known limits: two-column and handwritten boards depend on the
+vision model; perspective correction and Chinese boards are future work;
+formula recognition still needs manual correction for ambiguous notation.
+
+\end{document}

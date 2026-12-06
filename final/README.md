@@ -31,8 +31,10 @@ TeamXX_Board2TeX/
 final/
 ├── README.md
 ├── 01_Report/
-│   ├── README.md                  # 报告材料说明
-│   └── 最终报告大纲.md             # ≤2 页报告的结构与素材
+│   ├── TeamXX_Report.tex            # LaTeX 源文件
+│   ├── TeamXX_Report.pdf            # 编译产物（≤2 页）
+│   ├── README.md                    # 报告材料说明
+│   └── 最终报告大纲.md               # 结构与素材
 ├── 02_Source_Code/
 │   ├── README.md                  # 打包范围与验收
 │   └── TeamXX_Source_Code.zip     # 由 tools/make_code_zip.py 生成（gitignore）
