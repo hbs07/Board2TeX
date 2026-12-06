@@ -243,20 +243,6 @@ def test_main_window_constructs_offscreen(monkeypatch) -> None:
         window.close()
 
 
-def test_crop_orders_four_corners(monkeypatch) -> None:
-    """四角裁剪: 任意顺序输入都要排成 左上/右上/右下/左下。"""
-    monkeypatch.setenv("QT_QPA_PLATFORM", "offscreen")
-    try:
-        from gui.crop_dialog import order_points
-    except ImportError:
-        pytest.skip("未安装 PyQt5")
-
-    ordered = order_points([(95, 80), (10, 10), (5, 70), (90, 15)])
-    assert ordered.tolist() == [
-        [10.0, 10.0], [90.0, 15.0], [95.0, 80.0], [5.0, 70.0]
-    ]
-
-
 # ---------------------------------------------------------------- 端到端(慢)
 
 

@@ -126,8 +126,7 @@ operations update the page-size array: moving a row, deleting a row, merging
 two rows, merging two pages, and inserting a page break at any row. An undo
 stack restores the last merge/page-break/delete. Notes are stored in SQLite and can be created and
 appended to over time. An \textbf{Engine} selector (Auto/Local/AI) chooses the
-recognition path before each run, and a four-corner crop plus perspective warp
-prepares real screen photos.
+recognition path before each run.
 
 \textbf{Modularity.} Code is split into seven packages with narrow public
 functions. GUI classes such as \texttt{MainWindow}, \texttt{PreviewPane} and
@@ -140,7 +139,7 @@ stateless and unit-testable. Contract tests check every frozen field.
 pip install -r requirements.txt
 python main.py <board_photo> <output_dir>   # result.tex / result.pdf
 python -m gui.main_window                   # desktop GUI
-python -m pytest -q                         # 46 fast tests
+python -m pytest -q                         # 45 fast tests
 \end{verbatim}
 
 Python 3.12 is required; PDF export needs xelatex (TeX Live or MiKTeX), and
@@ -169,7 +168,7 @@ thread and keeps the window responsive. AI adds upload and remote-inference
 latency (about 10\,s for an 11-line board); the Engine selector lets users trade
 speed for handwriting support.
 
-Quality is guarded by 46 fast tests (frozen-interface contracts, acceptance
+Quality is guarded by 45 fast tests (frozen-interface contracts, acceptance
 criteria, metric and parser tests, code-ownership coverage) and two slow
 end-to-end tests with the real OCR and formula models. Every source file has a
 named owner and a different reviewer.
@@ -193,8 +192,8 @@ Formula similarity (1$-$CER) & 71.4\% \\
 
 The table above validates the algorithmic pipeline rather than real phone
 photos. Known limits: two-column and handwritten boards depend on the
-vision model; automatic screen detection, glare handling and Chinese boards
-are future work; formula recognition still needs manual correction for
-ambiguous notation.
+vision model; automatic screen detection, four-corner perspective correction,
+glare handling and Chinese boards are future work; formula recognition still
+needs manual correction for ambiguous notation.
 
 \end{document}

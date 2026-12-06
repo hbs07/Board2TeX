@@ -27,7 +27,6 @@ Block = {"order": int, "type": "text"|"formula", "content": str,
 |---|---|---|
 | 1 | `gui/main_window.py` 编辑区 | `show_blocks` / `_on_block_edited` |
 | 2 | 同文件结构操作 | `_move_block` / `_delete_block` / `_merge_row` / `_merge_page` / `_split_page` / `_undo` |
-| 3 | `gui/crop_dialog.py` | 四角拖拽 + `getPerspectiveTransform` 裁剪 |
 | 3 | `vault/db.py` | 笔记表与追加 |
 | 4 | `gui/notes_dialog.py` | 新建/预览/删除 |
 | 5 | `eval/metrics.py` | CER / 公式匹配 / 可用率 |

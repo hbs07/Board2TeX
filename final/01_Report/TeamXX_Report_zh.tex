@@ -110,8 +110,7 @@ AI 链路把预处理后的图片交给视觉语言模型，解析逐行 LaTeX J
 pdflatex 编译（0.6 秒，xelatex 约 3.2 秒），带 300 毫秒防抖，并按屏幕
 设备像素比渲染页面。结构操作会同步更新页大小数组：行上移/下移、删除整行、
 两行合并、两页合并、任意行前分页；撤销栈可回退最近一次合并/分页/删除。笔记存于 SQLite，
-可新建并多次追加。工具栏的 \textbf{Engine} 下拉框（Auto/Local/AI）在每次识别前选择链路；
-实拍屏幕照片可先拖四角裁剪，再做透视矫正。
+可新建并多次追加。工具栏的 \textbf{Engine} 下拉框（Auto/Local/AI）在每次识别前选择链路。
 
 \textbf{模块化。}代码分为七个包，只暴露少量对外函数。
 \texttt{MainWindow}、\texttt{PreviewPane}、\texttt{NotesDialog} 等类分别负责
@@ -123,7 +122,7 @@ pdflatex 编译（0.6 秒，xelatex 约 3.2 秒），带 300 毫秒防抖，并�
 pip install -r requirements.txt
 python main.py <board_photo> <output_dir>   # result.tex / result.pdf
 python -m gui.main_window                   # 图形界面
-python -m pytest -q                         # 46 个快速测试
+python -m pytest -q                         # 45 个快速测试
 \end{verbatim}
 
 需要 Python 3.12；导出 PDF 需要 xelatex（TeX Live 或 MiKTeX），
@@ -146,7 +145,7 @@ python -m pytest -q                         # 46 个快速测试
 AI 还要逐页上传并远程推理（11 行板书约 10 秒），因此用 Engine 下拉框
 让用户按“速度 / 手写支持”取舍。
 
-质量由 46 个快速测试（冻结接口契约、验收标准、指标与解析测试、代码归属覆盖）
+质量由 45 个快速测试（冻结接口契约、验收标准、指标与解析测试、代码归属覆盖）
 和 2 个真实模型端到端慢速测试守护。每个源码文件都有主讲人与一位不同的互审人。
 
 \section{结果与局限}
@@ -167,6 +166,6 @@ AI 还要逐页上传并远程推理（11 行板书约 10 秒），因此用 Eng
 \end{center}
 
 上表验证的是算法链路，而不是真实手机照片。已知局限：双栏和手写板书依赖视觉模型；
-自动检测屏幕、反光处理与中文板书属于后续工作；公式识别在歧义符号上仍需人工修正。
+自动检测屏幕、四角透视矫正、反光处理与中文板书属于后续工作；公式识别在歧义符号上仍需人工修正。
 
 \end{document}
