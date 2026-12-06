@@ -124,8 +124,10 @@ else:
 ```
 
 - AI：`_ai_recognize_paths` → 预处理 → `vlm.transcribe_array` → 直接得到 Block；
-- 本地：`_recognize_paths` → `pipeline(path)`；
-- AI 要上传+远程推理，比本地慢；Local 适合印刷体和离线演示。
+- 本地：`on_run` → `_start_local_recognition` → 后台线程跑 `pipeline(path)`；
+  状态栏显示进度，模型加载时窗口不会假死；
+- 本地文字默认 mobile 识别模型（约 0.7 秒/行）；pix2tex 首次冷启动约 1 分钟，
+  之后约 2 秒；AI 要上传+远程推理（约 10 秒/11 行）。
 
 ### 2.4 编辑后为什么导出的是新内容
 
@@ -199,7 +201,7 @@ python main.py assets/test_text.png data/exports
 python -m pytest -q
 ```
 
-期望：5 个区域 / 5 个块；tex + PDF；测试 43 passed。
+期望：5 个区域 / 5 个块；tex + PDF；测试 44 passed。
 
 ---
 

@@ -141,11 +141,28 @@
 - **量化**(合成评估集 15 行):
   - 行数正确 100%
   - 行分类 100%
-  - 文字 CER 1.3%
-  - 公式完全匹配 50%,相似度 69.8%
+  - 文字 CER 0.0%(mobile 识别模型)
+  - 公式完全匹配 50%,相似度约 70%
 - **口径**:合成板书(白底、印刷体、无透视),不代表手机实拍;
   实拍可用率按 `eval/labels.csv` + `--mode manual` 统计。
 - **证据**:`docs/03-report/Board2TeX_评估报告.md`、`eval/`。
+
+### 3.7 本地识别慢 + 界面“未响应”(性能与线程)
+
+- **现象**:选 Local 后要等很久,Windows 标题栏出现“未响应”,像死机。
+- **根因**:
+  1. PaddleOCR 3.x 默认 `PP-OCRv5_server_det + server_rec`(约 165 MB);
+     在 CPU 上 server rec 实测约 **50 秒/行**,完全不适合行级输入;
+  2. pix2tex 首次冷启动要加载 torch 模型,实测约 **72 秒**(之后约 2 秒);
+  3. 识别同步跑在 Qt 主线程,模型加载期间事件循环停住,窗口自然假死。
+- **修复**:
+  1. 文字改用 `TextRecognition(en_PP-OCRv5_mobile_rec)`,跳过检测;
+     模型约 7.6 MB,单行约 **0.7 秒**;
+  2. 识别放到后台线程,状态栏显示进度,主窗口保持响应;
+  3. PaddleX 全局上下文在主线程、PyQt5 之前初始化,避免
+     `PDX has already been initialized`;
+  4. 关窗时等待预览编译线程结束,避免退出崩溃。
+- **证据**:`recog/ocr_engine.py`、`gui/main_window.py`、`gui/preview_pane.py`。
 
 ---
 

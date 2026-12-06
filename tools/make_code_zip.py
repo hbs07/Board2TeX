@@ -74,11 +74,15 @@ PDF export needs xelatex (TeX Live / MiKTeX); live preview also uses pdftoppm
   no datasets, test images, results, tests or documentation.
 - The GUI toolbar has an Engine selector: Auto / Local / AI.
   Auto uses AI when an API key is configured, otherwise local; Local forces
-  PaddleOCR + pix2tex (offline, faster); AI forces the vision model.
+  PaddleOCR + pix2tex; AI forces the vision model.
+- Local recognition runs in a background thread, so the window stays responsive
+  while models load. Text uses the English mobile OCR model (about 0.7 s/line);
+  the pix2tex formula model may take about 1 min on its first cold start, then
+  about 2 s. Override the OCR model with B2T_OCR_MODEL if needed.
 - AI recognition (handwriting / two-column) is optional and needs:
       B2T_VLM_API_KEY, B2T_VLM_BASE_URL, B2T_VLM_MODEL
-  It is slower than local recognition because each page is uploaded and
-  processed remotely; choose Local for printed boards or offline demos.
+  It uploads each page and adds remote-inference latency (about 10 s for an
+  11-line board); choose Local for printed boards or offline demos.
 - Never commit API keys; keep them in environment variables.
 """
 

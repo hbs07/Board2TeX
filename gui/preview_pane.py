@@ -189,6 +189,13 @@ class PreviewPane(QFrame):
         self._timer.stop()
         self._compile_latest()
 
+    def shutdown(self) -> None:
+        """关窗时等待后台编译结束,避免 Qt 销毁运行中的任务导致崩溃。"""
+        self._timer.stop()
+        self._scale_timer.stop()
+        self._sharpen_timer.stop()
+        QThreadPool.globalInstance().waitForDone(5000)
+
     # -------------------------------------------------------------- 内部逻辑
     def _compile_latest(self):
         if not self._tex:

@@ -55,6 +55,7 @@ Document = {"blocks": [Block, ...], "tex_source": str}
 | AI | `on_ai_recognize` → `_ai_recognize_paths` | 手写/双栏/真实照片，需上传并等待推理 |
 
 工具栏 `Engine`（Auto/Local/AI）决定 `on_recognize` 走哪条链路；
+本地 `on_run` 在后台线程跑 `pipeline`（模型加载时界面不假死）。
 两条最终都产出 `Document`，编辑、预览、导出、笔记完全复用。
 
 ### 0.4 错误处理约定

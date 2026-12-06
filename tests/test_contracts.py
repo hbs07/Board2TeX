@@ -335,6 +335,18 @@ def test_blank_region_returns_empty_text(monkeypatch) -> None:
     assert (text, conf) == ("", 0.0), "空白行必须安静返回空结果,不能回退 2.x 而崩"
 
 
+def test_parse_text_recognition_result() -> None:
+    """TextRecognition 返回 rec_text/rec_score(不是 rec_texts)。"""
+    from recog.ocr_engine import _parse_rec
+
+    texts, scores = _parse_rec([
+        {"rec_text": "Derivative Rules", "rec_score": 0.99},
+        {"rec_text": "", "rec_score": 0.0},
+    ])
+    assert texts == ["Derivative Rules"]
+    assert scores == [0.99]
+
+
 # ---------------------------------------------------------------- 导出(A)
 
 

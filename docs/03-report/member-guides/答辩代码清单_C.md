@@ -1,6 +1,6 @@
 # 答辩代码清单 · C（陶谱州 · 识别与合成）
 
-> 你负责：PaddleOCR / pix2tex 封装、LaTeX 转义清洗、Block 合成。
+> 你负责：文字（PaddleOCR mobile）/ 公式（pix2tex）封装、LaTeX 转义清洗、Block 合成。
 > 答辩目标：能解释**一行图怎么变成一个 Block**，以及**文字/公式为什么要分开处理**。
 
 ---
@@ -54,16 +54,19 @@ def clean_latex(s):           # 公式行
 - 公式是**LaTeX 源码**：转义会破坏语法，只去 `\left/\right` 并压缩空白；
 - `escape_latex` 先逐字符转义，再做 Unicode 修正（`′ ² − × ≤` 等），顺序不能反。
 
-### 2.2 PaddleOCR 封装（`ocr_engine.py`）
+### 2.2 文字识别封装（`ocr_engine.py`）
 
 - **单例**：`_ocr is None` 才初始化，模型只加载一次；
-- **3.x**：`predict` → `rec_texts / rec_scores`；
-- **2.x**：`ocr` → 嵌套 list `[box, (text, score)]`；
-- `_run_ocr`：**有 `predict` 就只走 3.x**，空结果安静返回 `("", 0.0)`；
-- 多段文字用**空格**拼接（否则 `Derivative`+`Rules` 会粘成一个词）。
+- **默认 3.x**：`TextRecognition(en_PP-OCRv5_mobile_rec)` 只做识别，
+  因为 layout 已经切好行；返回 `rec_text / rec_score`；
+- **3.x 完整 OCR 回退**：`predict` → `rec_texts / rec_scores`；
+- **2.x 回退**：`ocr` → 嵌套 list `[box, (text, score)]`；
+- 空结果安静返回 `("", 0.0)`；多段文字用**空格**拼接。
 
-**踩坑**：3.x 的 `.ocr()` 是 `predict` 的兼容壳，不接受 `cls=False`；
-“空结果回退 2.x”会抛 `TypeError`，`warm_up()` 喂全白图必崩。
+**性能坑**：默认 `PP-OCRv5_server_det + server_rec` 在 CPU 上约 50 秒/行；
+mobile 识别模型约 0.7 秒/行，模型名可用 `B2T_OCR_MODEL` 覆盖。
+**线程坑**：PaddleX 全局上下文必须在主线程、PyQt5 之前初始化，
+否则后台线程首次创建模型会报 `PDX has already been initialized`。
 
 ### 2.3 pix2tex 封装（`formula.py`）
 
@@ -119,12 +122,13 @@ def recognize(region):
 
 1. **`escape_latex` 和 `clean_latex` 能混用吗？** 不能，文字转义、公式清洗。
 2. **为什么识别前要翻转极性？** 引擎按“白底黑字”训练。
-3. **PaddleOCR 3.x/2.x 怎么兼容？** 有 `predict` 走 3.x，没有才回退 2.x。
-4. **空图为什么曾崩？** “空结果”被误判成版本问题，回退 `.ocr(cls=False)`。
-5. **段落怎么合并？** 标点结尾/大写开头另起段，否则续行。
-6. **公式为什么去 `\left/\right`？** pix2tex 常给不配套的尺寸命令。
-7. **多图怎么分页？** 每张之间 `\newpage`，Block 连续重编号。
-8. **AI 模式和本地模式怎么共用代码？** 都产出 Block，后面完全一样。
+3. **为什么本地文字识别快？** 只跑 mobile 识别、不跑检测，单行约 0.7 秒。
+4. **PaddleOCR 3.x/2.x 怎么兼容？** 优先 `TextRecognition`；旧版再回退完整 OCR。
+5. **空图为什么曾崩？** “空结果”被误判成版本问题，回退 `.ocr(cls=False)`。
+6. **段落怎么合并？** 标点结尾/大写开头另起段，否则续行。
+7. **公式为什么去 `\left/\right`？** pix2tex 常给不配套的尺寸命令。
+8. **多图怎么分页？** 每张之间 `\newpage`，Block 连续重编号。
+9. **AI 模式和本地模式怎么共用代码？** 都产出 Block，后面完全一样。
 
 ---
 

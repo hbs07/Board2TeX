@@ -95,8 +95,9 @@ reviewer listed in the ownership table.
 - **Trigger**: the GUI **Engine** selector is set to **AI**, or to **Auto** while an
   API key is configured. **Local** forces PaddleOCR + pix2tex; Auto without a key
   also falls back to Local.
-- **Latency**: AI is slower than the local path because every page is preprocessed,
-  uploaded and inferred remotely; an 11-line handwritten board took about 10 s.
+- **Latency**: AI is slower than local inference once the local models are warm,
+  because every page is uploaded and inferred remotely; an 11-line handwritten
+  board took about 10 s. The first local run can be slower while models load.
 - **Input**: the **preprocessed** board image (grayscale/binarized/cropped, black text
   on white), not the raw photo.
 - **Prompt**: "Transcribe this blackboard into JSON lines ... one entry per visual line,

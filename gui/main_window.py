@@ -25,13 +25,23 @@ from __future__ import annotations
 
 import os
 import re
+import threading
 
 import numpy as np
 
 # 必须先于 PyQt5 导入(原因见 gui/torch_preload.py 的说明与实测记录)
 from gui import torch_preload  # noqa: F401
 
-from PyQt5.QtCore import Qt, QTimer
+# PaddleX 的全局上下文必须在主线程、且在 PyQt5 之前初始化。
+# 否则在 QThread 里首次创建 TextRecognition 会报
+# "PDX has already been initialized. Reinitialization is not supported."
+os.environ.setdefault("PADDLE_PDX_DISABLE_MODEL_SOURCE_CHECK", "True")
+try:
+    import paddleocr  # noqa: F401
+except Exception:
+    pass
+
+from PyQt5.QtCore import QObject, Qt, QTimer, pyqtSignal
 from PyQt5.QtGui import QIcon, QImage, QPixmap
 from PyQt5.QtWidgets import (
     QApplication, QComboBox, QDialog, QFileDialog, QFrame, QHBoxLayout,
@@ -74,6 +84,56 @@ def ndarray_to_qpixmap(img):
     return QPixmap.fromImage(qimg.copy())
 
 
+class _LocalRecognitionWorker(QObject):
+    """后台跑本地流水线,避免模型加载/推理卡住 Qt 主线程。
+
+    用普通 Python 线程而不是 QThread:QThread 对象在模型(Paddle/Torch)
+    加载后销毁会导致 Windows 进程退出时 0xC0000409;普通线程实测正常。
+    """
+
+    progress = pyqtSignal(str)
+    succeeded = pyqtSignal(object)      # (pres, regions_all, docs)
+    failed = pyqtSignal(str, str)       # (图片名, 错误信息)
+    done = pyqtSignal()
+
+    def __init__(self, paths: list[str], parent=None):
+        super().__init__(parent)
+        self._paths = list(paths)
+        self._thread = None
+
+    def start(self) -> None:
+        self._thread = threading.Thread(target=self._run, daemon=True)
+        self._thread.start()
+
+    def join(self, timeout: float = 1.0) -> None:
+        if self._thread is not None:
+            self._thread.join(timeout=timeout)
+
+    def _run(self) -> None:
+        pres, regions_all, docs = [], [], []
+        total = len(self._paths)
+        try:
+            for index, path in enumerate(self._paths, 1):
+                self.progress.emit(
+                    f"Recognizing {index}/{total}: {os.path.basename(path)} "
+                    f"(first run can take ~1 min; UI stays responsive)…"
+                )
+                try:
+                    pre, regions, doc = pipeline(path)
+                except Exception as exc:
+                    self.failed.emit(
+                        os.path.basename(path),
+                        f"{type(exc).__name__}: {exc}",
+                    )
+                    return
+                pres.append(pre)
+                regions_all.extend(regions)
+                docs.append(doc)
+            self.succeeded.emit((pres, regions_all, docs))
+        finally:
+            self.done.emit()
+
+
 class MainWindow(QMainWindow):
     def __init__(self):
         super().__init__()
@@ -94,6 +154,10 @@ class MainWindow(QMainWindow):
         self.block_edits: dict[int, QLineEdit] = {}   # order -> 编辑框
         self._db = None                    # 笔记库连接(懒加载)
         self._image_pixmaps: list[QPixmap] = []       # 原图,供「查看原图」使用
+        self._recognition_worker = None     # 本地识别后台线程
+        self._pending_append = False
+        self._pending_paths: list[str] = []
+        self._pending_before = 0
 
         self._build_ui()
 
@@ -674,15 +738,8 @@ class MainWindow(QMainWindow):
                 del self._image_pixmaps[before:]
                 return
         else:
-            result = self._recognize_paths(new_paths)
-            if result is None:
-                del self.image_paths[before:]
-                del self._image_pixmaps[before:]
-                return
-            pres, regions_all, docs = result
-            self.regions.extend(regions_all)
-            if self.doc is None:
-                self.pre = pres[0] if pres else None
+            self._start_local_recognition(new_paths, append=True)
+            return
 
         if self.doc is None:
             from compose.builder import merge_documents
@@ -781,18 +838,62 @@ class MainWindow(QMainWindow):
         if not self.image_paths:
             QMessageBox.information(self, "Notice", "Import images first")
             return
+        self._start_local_recognition(self.image_paths, append=False)
 
-        result = self._recognize_paths(self.image_paths)
-        if result is None:
+    def _start_local_recognition(self, paths: list[str], append: bool) -> None:
+        """启动后台识别;模型加载/CPU 推理不再阻塞主线程。"""
+        if self._recognition_worker is not None:
             return
+
+        self._pending_append = append
+        self._pending_paths = list(paths)
+        self._pending_before = (
+            len(self.image_paths) - len(paths) if append else 0
+        )
+
+        worker = _LocalRecognitionWorker(paths, self)
+        worker.progress.connect(self.statusBar().showMessage)
+        worker.succeeded.connect(self._on_local_succeeded)
+        worker.failed.connect(self._on_local_failed)
+        worker.done.connect(self._on_local_finished)
+        self._recognition_worker = worker
+        self.setEnabled(False)      # 只禁止操作,事件循环仍在跑,窗口不会假死
+        worker.start()
+
+    def _on_local_succeeded(self, result) -> None:
         pres, regions_all, docs = result
+        paths = self._pending_paths
+
+        if self._pending_append:
+            from compose.builder import append_documents, merge_documents
+
+            self.regions.extend(regions_all)
+            if self.doc is None:
+                self.pre = pres[0] if pres else None
+                self.doc, self._page_sizes = merge_documents(docs)
+                self._page_labels = [os.path.basename(p) for p in paths]
+            else:
+                self.doc["blocks"], self._page_sizes = append_documents(
+                    self.doc["blocks"], self._page_sizes, docs
+                )
+                self._page_labels.extend(os.path.basename(p) for p in paths)
+
+            self._clear_undo()
+            self._rebuild_tex()
+            self.show_blocks()
+            self._update_result_title()
+            self.preview_pane.compile_now(self.doc["tex_source"])
+            self.statusBar().showMessage(
+                f"Added {len(paths)} image(s), total {len(self.image_paths)}"
+            )
+            return
 
         from compose.builder import merge_documents
 
         self.pre = pres[0] if pres else None
         self.regions = regions_all
         self.doc, self._page_sizes = merge_documents(docs)
-        self._page_labels = [os.path.basename(p) for p in self.image_paths]
+        self._page_labels = [os.path.basename(p) for p in paths]
 
         self._clear_undo()
         self.show_blocks()
@@ -803,35 +904,27 @@ class MainWindow(QMainWindow):
         )
         self.preview_pane.compile_now(self.doc["tex_source"])
 
-    def _recognize_paths(self, paths: list[str]):
-        """逐张跑 pipeline,返回 (pres, regions, docs);任一张失败返回 None。"""
-        total = len(paths)
-        docs: list[dict] = []
-        pres: list[dict] = []
-        regions_all: list[dict] = []
+    def _on_local_failed(self, name: str, message: str) -> None:
+        if self._pending_append:
+            del self.image_paths[self._pending_before:]
+            del self._image_pixmaps[self._pending_before:]
+        QMessageBox.critical(
+            self, "Recognition failed", f"{name}\n{message}"
+        )
 
-        self.setEnabled(False)  # 同步版:识别期间界面禁点,CPU 推理需几秒~几十秒
-        try:
-            for index, path in enumerate(paths, 1):
-                self.statusBar().showMessage(
-                    f"正在识别 {index}/{total}: {os.path.basename(path)}"
-                    f"(first run loads models, please wait)"
-                )
-                QApplication.processEvents()
-                try:
-                    pre, regions, doc = pipeline(path)
-                except Exception as exc:        # 识别失败要说清是哪张图
-                    QMessageBox.critical(
-                        self, "Recognition failed",
-                        f"{os.path.basename(path)}\n{type(exc).__name__}: {exc}",
-                    )
-                    return None
-                pres.append(pre)
-                regions_all.extend(regions)
-                docs.append(doc)
-        finally:
-            self.setEnabled(True)
-        return pres, regions_all, docs
+    def _on_local_finished(self) -> None:
+        worker = self._recognition_worker
+        self._recognition_worker = None
+        self.setEnabled(True)
+        if worker is not None:
+            worker.join(timeout=1.0)
+
+    def closeEvent(self, event) -> None:
+        """等预览/识别线程收尾,避免退出时 QThreadPool 崩溃。"""
+        if self._recognition_worker is not None:
+            self._recognition_worker.join(timeout=2.0)
+        self.preview_pane.shutdown()
+        super().closeEvent(event)
 
     def on_ai_recognize(self):
         """调用视觉大模型识别(手写/双栏),上传的是预处理后的图。"""
