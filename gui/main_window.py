@@ -687,12 +687,6 @@ class MainWindow(QMainWindow):
             self._db = init_db(os.path.join("vault", "board2tex.db"))
         return self._db
 
-    def closeEvent(self, event):
-        if self._db is not None:
-            self._db.close()
-            self._db = None
-        super().closeEvent(event)
-
     # ------------------------------------------------------------------
     # 按钮槽函数
     # ------------------------------------------------------------------
@@ -961,7 +955,10 @@ class MainWindow(QMainWindow):
             worker.join(timeout=1.0)
 
     def closeEvent(self, event) -> None:
-        """等预览/识别线程收尾,避免退出时 QThreadPool 崩溃。"""
+        """关窗收尾:笔记库、后台识别、预览编译线程都要安全退出。"""
+        if self._db is not None:
+            self._db.close()
+            self._db = None
         if self._recognition_worker is not None:
             self._recognition_worker.join(timeout=2.0)
         self.preview_pane.shutdown()
