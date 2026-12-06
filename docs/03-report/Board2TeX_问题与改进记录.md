@@ -128,9 +128,12 @@
   2. 板上每列都有墨迹,整宽投影永远 >0,无法分栏;
   3. PaddleOCR/pix2tex 是印刷体模型,手写数学不在训练分布内。
 - **结论**:这不是参数问题,是模型能力边界;调阈值/加合并都救不回来。
-- **解决**:新增 **AI 识别**入口,把整图交给视觉大模型(Westlake HPC,OpenAI 兼容接口),
+- **解决**:新增 **AI 识别**链路,把整图交给视觉大模型(Westlake HPC,OpenAI 兼容接口),
   模型直接返回逐行 JSON;同一张手写板实测 **11 行 / 约 10 秒**,预览可编译。
-- **证据**:`recog/vlm.py`、`gui/main_window.py`;提交 `32ab982`。
+- **代价与 UI**:AI 要逐页预处理、上传并等待远程推理,所以比本地慢;
+  工具栏新增 **Engine** 下拉框(Auto/Local/AI):Auto 有 API 用 AI、否则本地,
+  Local 强制离线(印刷体更快),AI 强制视觉模型。用户可按速度/手写支持取舍。
+- **证据**:`recog/vlm.py`、`gui/main_window.py`、`gui/style.py`;提交 `32ab982`。
 
 ### 3.6 公式识别的已知误差
 
@@ -247,5 +250,5 @@ python tools/make_eval_assets.py
 python -m eval.run_eval
 
 # AI 识别
-# 先配置 B2T_VLM_API_KEY(或 vlm.local.json),再在 GUI 点「AI 识别」
+# 先配置 B2T_VLM_API_KEY(或 vlm.local.json),GUI 中把 Engine 切到 AI/Auto,再点 Recognize
 ```

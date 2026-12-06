@@ -11,7 +11,7 @@
     "Only need to submit the core code, no dataset, results..."
     因此只打包源码与运行说明，不放 assets/、data/、docs/、tests/、tools/。
 
-解压后按 RUNNING.md 安装依赖并运行。
+解压后按 README.md 安装依赖并运行。
 
 """
 
@@ -72,9 +72,13 @@ PDF export needs xelatex (TeX Live / MiKTeX); live preview also uses pdftoppm
 
 - Per course requirement, this package contains core code only:
   no datasets, test images, results, tests or documentation.
+- The GUI toolbar has an Engine selector: Auto / Local / AI.
+  Auto uses AI when an API key is configured, otherwise local; Local forces
+  PaddleOCR + pix2tex (offline, faster); AI forces the vision model.
 - AI recognition (handwriting / two-column) is optional and needs:
       B2T_VLM_API_KEY, B2T_VLM_BASE_URL, B2T_VLM_MODEL
-  Without them the app falls back to the local PaddleOCR + pix2tex path.
+  It is slower than local recognition because each page is uploaded and
+  processed remotely; choose Local for printed boards or offline demos.
 - Never commit API keys; keep them in environment variables.
 """
 

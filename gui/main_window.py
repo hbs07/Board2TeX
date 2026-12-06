@@ -34,9 +34,9 @@ from gui import torch_preload  # noqa: F401
 from PyQt5.QtCore import Qt, QTimer
 from PyQt5.QtGui import QIcon, QImage, QPixmap
 from PyQt5.QtWidgets import (
-    QApplication, QDialog, QFileDialog, QFrame, QHBoxLayout, QInputDialog,
-    QLabel, QLineEdit, QMainWindow, QMessageBox, QPushButton, QScrollArea,
-    QSplitter, QVBoxLayout, QWidget,
+    QApplication, QComboBox, QDialog, QFileDialog, QFrame, QHBoxLayout,
+    QInputDialog, QLabel, QLineEdit, QMainWindow, QMessageBox, QPushButton,
+    QScrollArea, QSplitter, QVBoxLayout, QWidget,
 )
 
 from config import TEXT_CONF_THRESHOLD
@@ -136,7 +136,7 @@ class MainWindow(QMainWindow):
             ("View Source", self.on_view_image, "", "View original photo(s), zoomable / 查看原图"),
             ("Reorder", self.on_reorder_images, "", "Reorder pages / 调整页顺序"),
             ("Undo", self._undo, "", "Undo last merge / page break / 撤销"),
-            ("Recognize", self.on_recognize, "primary", "Recognize again: AI if configured, else local / 再次识别"),
+            ("Recognize", self.on_recognize, "primary", "Recognize with the selected engine / 按所选引擎识别"),
             ("Export .tex", self.on_export_tex, "", "Export LaTeX source / 导出 .tex"),
             ("Export PDF", self.on_export_pdf, "accent", "Compile with xelatex / 导出 PDF"),
             ("Save to Note", self.on_save_note, "", "Append current document to a note / 存入笔记"),
@@ -153,6 +153,21 @@ class MainWindow(QMainWindow):
             btn.clicked.connect(slot)
             btn_row.addWidget(btn)
         btn_row.addStretch()
+
+        engine_label = QLabel("Engine")
+        engine_label.setObjectName("engineLabel")
+        self.engine_combo = QComboBox()
+        self.engine_combo.addItems(["Auto", "Local", "AI"])
+        self.engine_combo.setCurrentIndex(0)
+        self.engine_combo.setFixedWidth(88)
+        self.engine_combo.setCursor(Qt.PointingHandCursor)
+        self.engine_combo.setToolTip(
+            "Auto: AI if API is configured, else local / 自动\n"
+            "Local: PaddleOCR + pix2tex, offline and faster / 本地\n"
+            "AI: vision model, needs API and takes longer / AI"
+        )
+        btn_row.addWidget(engine_label)
+        btn_row.addWidget(self.engine_combo)
         root.addLayout(btn_row)
 
         # ---- 左卡片: 编辑区(占一半) ----
@@ -603,18 +618,9 @@ class MainWindow(QMainWindow):
         self._image_pixmaps = []
         self._load_pixmaps(paths)
         self.statusBar().showMessage(
-            f"Imported {len(paths)} image(s) — click View Source"
+            f"Imported {len(paths)} image(s); recognizing…"
         )
-        from recog import vlm
-
-        if vlm.is_configured():
-            self.statusBar().showMessage(
-                f"Imported {len(paths)} image(s); preprocess + AI recognition…"
-            )
-            self.on_ai_recognize()
-        else:
-            self.statusBar().showMessage(f"Imported {len(paths)} image(s); local recognition…")
-            self.on_run()
+        self.on_recognize()
 
     def _load_pixmaps(self, paths: list[str]) -> None:
         for path in paths:
@@ -641,23 +647,42 @@ class MainWindow(QMainWindow):
             self._page_labels = []
             self.show_blocks()
             self.preview_pane.clear()
-            from recog import vlm
-
-            if vlm.is_configured():
-                self.on_ai_recognize()
-            else:
-                self.on_run()
+            self.on_recognize()
             return
 
         before = len(self.image_paths)
         self.image_paths.extend(new_paths)
         self._load_pixmaps(new_paths)
 
-        docs = self._ai_recognize_paths(new_paths)
-        if docs is None:               # 失败则回滚,保持状态一致
-            del self.image_paths[before:]
-            del self._image_pixmaps[before:]
-            return
+        from recog import vlm
+
+        mode = self._engine_mode()
+        use_ai = (mode == "ai") or (mode == "auto" and vlm.is_configured())
+        if use_ai:
+            if not vlm.is_configured():
+                QMessageBox.warning(
+                    self, "AI recognition not configured",
+                    "Set B2T_VLM_API_KEY (or WESTLAKE_API_KEY) to use AI, "
+                    "or switch Engine to Local.",
+                )
+                del self.image_paths[before:]
+                del self._image_pixmaps[before:]
+                return
+            docs = self._ai_recognize_paths(new_paths)
+            if docs is None:            # 失败则回滚,保持状态一致
+                del self.image_paths[before:]
+                del self._image_pixmaps[before:]
+                return
+        else:
+            result = self._recognize_paths(new_paths)
+            if result is None:
+                del self.image_paths[before:]
+                del self._image_pixmaps[before:]
+                return
+            pres, regions_all, docs = result
+            self.regions.extend(regions_all)
+            if self.doc is None:
+                self.pre = pres[0] if pres else None
 
         if self.doc is None:
             from compose.builder import merge_documents
@@ -727,11 +752,24 @@ class MainWindow(QMainWindow):
         titles = [os.path.basename(p) for p in self.image_paths]
         show_image_dialog(self, self._image_pixmaps, titles)
 
+    def _engine_mode(self) -> str:
+        """当前选择的识别引擎: auto / local / ai。"""
+        return self.engine_combo.currentText().strip().lower()
+
     def on_recognize(self):
-        """再次识别: 已配置 API 用 AI,否则用本地模型。"""
+        """按 Engine 选择重新识别: Auto / Local / AI。"""
         if not self.image_paths:
             QMessageBox.information(self, "Notice", "Import images first")
             return
+
+        mode = self._engine_mode()
+        if mode == "local":
+            self.on_run()
+            return
+        if mode == "ai":
+            self.on_ai_recognize()
+            return
+
         from recog import vlm
 
         if vlm.is_configured():

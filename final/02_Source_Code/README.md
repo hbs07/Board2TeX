@@ -30,7 +30,9 @@ python main.py <board_photo> <output_dir>     # 生成 result.tex / result.pdf
 python -m gui.main_window                     # 图形界面
 ```
 
-> 评分点里的“Instructions for Running the Project”在报告第 5 节，
+> 图形界面工具栏的 **Engine** 可选 Auto / Local / AI；Auto 在未配置 API 时
+> 自动用本地链路，AI 需要上传并等待推理、通常比本地慢。
+> 评分点里的“Instructions for Running the Project”在报告第 4 节，
 > zip 内的 `README.md` 也给了一份。
 
 ## 评分点对照（Code 40 分）

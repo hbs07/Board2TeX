@@ -224,6 +224,21 @@ def test_main_window_constructs_offscreen(monkeypatch) -> None:
         assert window._image_pixmaps == []
         assert window.editor_layout is not None
         assert window.preview_pane is not None
+        assert window._engine_mode() == "auto"
+        assert [window.engine_combo.itemText(i) for i in range(3)] == [
+            "Auto", "Local", "AI"
+        ]
+
+        # Engine 选择必须真正决定 on_recognize 的分派(不加载模型)
+        calls: list[str] = []
+        window.image_paths = ["dummy.png"]
+        window.on_run = lambda: calls.append("local")
+        window.on_ai_recognize = lambda: calls.append("ai")
+        window.engine_combo.setCurrentIndex(1)    # Local
+        window.on_recognize()
+        window.engine_combo.setCurrentIndex(2)    # AI
+        window.on_recognize()
+        assert calls == ["local", "ai"]
     finally:
         window.close()
 

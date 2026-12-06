@@ -124,7 +124,8 @@ background thread with pdflatex (0.6\,s vs 3.2\,s for xelatex), debounced by
 operations update the page-size array: moving a row, merging two rows, merging
 two pages, and inserting a page break at any row. An undo stack restores the
 last merge/page-break. Notes are stored in SQLite and can be created and
-appended to over time.
+appended to over time. An \textbf{Engine} selector (Auto/Local/AI) chooses the
+recognition path before each run.
 
 \textbf{Modularity.} Code is split into seven packages with narrow public
 functions. GUI classes such as \texttt{MainWindow}, \texttt{PreviewPane} and
@@ -143,18 +144,25 @@ python -m pytest -q                         # 43 fast tests
 Python 3.12 is required; PDF export needs xelatex (TeX Live or MiKTeX), and
 live preview uses pdftoppm. The AI path is optional: set
 \texttt{B2T\_VLM\_API\_KEY}, \texttt{B2T\_VLM\_BASE\_URL} and
-\texttt{B2T\_VLM\_MODEL}; without them the application automatically falls back
-to the local pipeline. The same instructions are included in the source ZIP.
+\texttt{B2T\_VLM\_MODEL}, then choose AI (or Auto) in Engine; without a key,
+Auto falls back to the local pipeline. The same instructions are included in
+the source ZIP.
 
 \section{Engineering Challenges and Testing}
 
-Three issues shaped the implementation. First, Windows OpenCV cannot read
+Four issues shaped the implementation. First, Windows OpenCV cannot read
 Chinese file names through \texttt{imread}; decoding the byte stream with
 \texttt{imdecode} fixed the misleading ``file not found'' errors. Second,
 loading PyQt5 before torch crashes on Windows with a \texttt{c10.dll} failure;
 a small preload module enforces the safe import order. Third, preview rendering
 must use the screen's device-pixel ratio and hide console windows for external
 \LaTeX{} tools, otherwise text looks blurry and every edit flashes a terminal.
+Fourth, the first local pipeline assumed a single column: on a real two-column
+handwritten board, the full-width projection never found a gutter, producing
+one Region and a garbled transcription (OCR confidence 0.61). We therefore added
+the optional vision-model path, but it is slower than local inference because
+each page is uploaded and processed remotely (about 10\,s for an 11-line board);
+the Engine selector lets users trade speed for handwriting support.
 
 Quality is guarded by 43 fast tests (frozen-interface contracts, acceptance
 criteria, metric and parser tests, code-ownership coverage) and two slow

@@ -46,9 +46,11 @@ Document = {"blocks": [Block, ...], "tex_source": str}
 
 | 链路 | 入口 | 适用 | 依赖 |
 |---|---|---|---|
-| 本地 | `on_run` → `pipeline` | 印刷体/工整板书 | OpenCV + PaddleOCR + pix2tex |
-| AI | `on_ai_recognize` → `_ai_recognize_paths` | 手写/双栏/真实照片 | 视觉大模型 API |
+| 本地 | `on_run` → `pipeline` | 印刷体/工整板书，离线且更快 | OpenCV + PaddleOCR + pix2tex |
+| AI | `on_ai_recognize` → `_ai_recognize_paths` | 手写/双栏/真实照片，较慢 | 视觉大模型 API |
 
+工具栏 `Engine`（Auto/Local/AI）→ `on_recognize` 分派：
+Auto 有 key 用 AI、否则本地；Local 强制 `on_run`；AI 强制 `on_ai_recognize`。
 两条最后都产出 `Document`，所以编辑、预览、导出、笔记全部复用。
 
 ---
@@ -102,23 +104,28 @@ self._page_labels: list[str]       # 页标题
 
 ```
 Import/Add → image_paths
-Recognize  → pre/regions/doc（或 AI 直接给 doc）
+Recognize  → 按 Engine 选 Local/AI → pre/regions/doc（AI 直接给 doc）
 编辑/合并  → doc["blocks"] + page_sizes
 Export     → 读 doc
 ```
 
-### 2.3 `on_recognize`：一个按钮两条链路
+### 2.3 `on_recognize`：Engine 决定两条链路
 
 ```python
-from recog import vlm
-if vlm.is_configured():
+mode = self.engine_combo.currentText().lower()
+if mode == "local":
+    self.on_run()
+elif mode == "ai":
+    self.on_ai_recognize()
+elif vlm.is_configured():       # auto
     self.on_ai_recognize()
 else:
     self.on_run()
 ```
 
 - AI：`_ai_recognize_paths` → 预处理 → `vlm.transcribe_array` → 直接得到 Block；
-- 本地：`_recognize_paths` → `pipeline(path)`。
+- 本地：`_recognize_paths` → `pipeline(path)`；
+- AI 要上传+远程推理，比本地慢；Local 适合印刷体和离线演示。
 
 ### 2.4 编辑后为什么导出的是新内容
 
@@ -192,7 +199,7 @@ python main.py assets/test_text.png data/exports
 python -m pytest -q
 ```
 
-期望：5 个区域 / 5 个块；tex + PDF；测试 42 passed。
+期望：5 个区域 / 5 个块；tex + PDF；测试 43 passed。
 
 ---
 
@@ -200,7 +207,7 @@ python -m pytest -q
 
 | 动作 | 代码 |
 |---|---|
-| 导入照片 | `on_import` → 预处理 → `on_ai_recognize` / `on_run` |
+| 导入照片 | `on_import` → `on_recognize` → 按 Engine 走 `on_ai_recognize` / `on_run` |
 | 改一行 | `show_blocks` → `_on_block_edited` → `_rebuild_tex` |
 | 预览 | `PreviewPane.schedule` → pdflatex → `render_pdf_pages` |
 | 导出 | `_rebuild_tex` → `export_tex` → `compile_pdf` |

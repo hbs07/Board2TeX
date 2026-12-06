@@ -51,9 +51,10 @@ Document = {"blocks": [Block, ...], "tex_source": str}
 
 | 链路 | 入口 | 适用 |
 |---|---|---|
-| 本地 | `on_run` → `pipeline` | 印刷体/工整板书 |
-| AI | `on_ai_recognize` → `_ai_recognize_paths` | 手写/双栏/真实照片 |
+| 本地 | `on_run` → `pipeline` | 印刷体/工整板书，离线且更快 |
+| AI | `on_ai_recognize` → `_ai_recognize_paths` | 手写/双栏/真实照片，需上传并等待推理 |
 
+工具栏 `Engine`（Auto/Local/AI）决定 `on_recognize` 走哪条链路；
 两条最终都产出 `Document`，编辑、预览、导出、笔记完全复用。
 
 ### 0.4 错误处理约定
@@ -97,7 +98,7 @@ python main.py assets/test_text.png data/exports
 
 | 演示动作 | 代码 |
 |---|---|
-| 导入照片（自动识别） | `on_import` → `preprocess` → `vlm.transcribe_array` 或 `pipeline` |
+| 导入照片（自动识别） | `on_import` → `on_recognize` → 按 Engine 走 `vlm.transcribe_array` 或 `pipeline` |
 | 改一行 | `show_blocks` → `_on_block_edited` → `_rebuild_tex` |
 | 行合并/分页/页合并 | `_merge_row` / `_split_page` / `_merge_page` → `compose.builder` |
 | 实时预览 | `PreviewPane.schedule` → 后台 pdflatex → `render_pdf_pages` |

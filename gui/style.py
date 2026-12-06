@@ -127,6 +127,39 @@ QPushButton[class="accent"]:hover {{
     background: #DBEAFE;
 }}
 
+/* ---------------------------------------------------------------- 识别引擎 */
+QLabel#engineLabel {{
+    color: {COLORS["muted"]};
+    font-size: 12px;
+}}
+QComboBox {{
+    background: #FFFFFF;
+    border: 1px solid #CBD5E1;
+    border-radius: 8px;
+    padding: 6px 10px;
+    color: {COLORS["text"]};
+    font-size: 13px;
+}}
+QComboBox:hover {{
+    border-color: #94A3B8;
+}}
+QComboBox:focus {{
+    border-color: {COLORS["primary"]};
+}}
+QComboBox::drop-down {{
+    border: none;
+    width: 18px;
+}}
+QComboBox QAbstractItemView {{
+    background: #FFFFFF;
+    border: 1px solid {COLORS["border"]};
+    border-radius: 8px;
+    padding: 4px;
+    selection-background-color: {COLORS["accent_bg"]};
+    selection-color: #1D4ED8;
+    outline: none;
+}}
+
 /* ---------------------------------------------------------------- 图像区 */
 QLabel#imagePage {{
     background: white;

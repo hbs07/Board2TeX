@@ -44,7 +44,7 @@ No other AI services were used. Runtime API credentials are stored locally in
 | Module skeletons (signatures, type hints, docstrings, placeholders) | Generated from the lead's design | Lead reviewed, completed and ran imports before handing to owners |
 | Integration code (`main.py`, `preprocess/pipeline.py`, `gui/main_window.py`, `gui/exporter.py`) | Drafted the framework from the confirmed design | Lead completed, verified line by line and ran end-to-end |
 | Documentation, slides, speech drafts | Assisted framework drafting | Team edited, completed and approved |
-| Runtime AI recognition (`recog/vlm.py`) | API call + JSON-parsing framework drafted | Members completed the parsing logic and tested on real photos; output editable; fallback to local engines |
+| Runtime AI recognition (`recog/vlm.py`) | API call + JSON-parsing framework drafted | Members completed the parsing logic and tested on real photos; output editable; Engine can switch back to local |
 
 ### What members did themselves
 
@@ -92,8 +92,11 @@ reviewer listed in the ownership table.
 
 ## 4. Runtime AI feature (vision model)
 
-- **Trigger**: only when the user has configured an API key; `Recognize` uses AI,
-  otherwise it falls back to the local pipeline.
+- **Trigger**: the GUI **Engine** selector is set to **AI**, or to **Auto** while an
+  API key is configured. **Local** forces PaddleOCR + pix2tex; Auto without a key
+  also falls back to Local.
+- **Latency**: AI is slower than the local path because every page is preprocessed,
+  uploaded and inferred remotely; an 11-line handwritten board took about 10 s.
 - **Input**: the **preprocessed** board image (grayscale/binarized/cropped, black text
   on white), not the raw photo.
 - **Prompt**: "Transcribe this blackboard into JSON lines ... one entry per visual line,
@@ -101,7 +104,8 @@ reviewer listed in the ownership table.
 - **Output**: JSON `{"lines":[{"type","latex"}]}` → converted into the same `Block`
   structure as the local path, so editing/preview/export/notes are shared.
 - **Human control**: every line is editable; low-quality formulas can be fixed manually.
-- **Fallback**: unset/incorrect key or network failure → local PaddleOCR + pix2tex.
+- **Fallback**: with no key, Auto uses local PaddleOCR + pix2tex, and Local always does.
+  If an AI request fails, the current document is kept and an error is shown.
 - **Limitations**: handwriting accuracy is model-dependent; complex notation still needs
   manual correction. Images are sent to the configured endpoint only when AI mode is used.
 
