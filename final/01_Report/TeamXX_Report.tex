@@ -139,7 +139,7 @@ stateless and unit-testable. Contract tests check every frozen field.
 pip install -r requirements.txt
 python main.py <board_photo> <output_dir>   # result.tex / result.pdf
 python -m gui.main_window                   # desktop GUI
-python -m pytest -q                         # 45 fast tests
+python -m pytest -q                         # 46 fast tests
 \end{verbatim}
 
 Python 3.12 is required; PDF export needs xelatex (TeX Live or MiKTeX), and
@@ -168,7 +168,7 @@ thread and keeps the window responsive. AI adds upload and remote-inference
 latency (about 10\,s for an 11-line board); the Engine selector lets users trade
 speed for handwriting support.
 
-Quality is guarded by 45 fast tests (frozen-interface contracts, acceptance
+Quality is guarded by 46 fast tests (frozen-interface contracts, acceptance
 criteria, metric and parser tests, code-ownership coverage) and two slow
 end-to-end tests with the real OCR and formula models. Every source file has a
 named owner and a different reviewer.
@@ -185,7 +185,7 @@ Line count correct & 100\% \\
 Line classification correct & 100\% \\
 Text CER (lower is better) & 0.0\% \\
 Formula exact match & 50\% \\
-Formula similarity (1$-$CER) & 71.4\% \\
+Formula similarity (1$-$CER) & $\sim$70\% \\
 \bottomrule
 \end{tabular}
 \end{center}

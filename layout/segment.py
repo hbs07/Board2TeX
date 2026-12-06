@@ -40,7 +40,7 @@ def ensure_foreground_white(bin_img: np.ndarray) -> np.ndarray:
     return bin_img
 
 
-def split_lines(bin_img: np.ndarray, min_h: int = 28) -> list[tuple[int, int]]:
+def split_lines(bin_img: np.ndarray, min_h: int = 16) -> list[tuple[int, int]]:
     """按行投影切行,返回每行的 (y0, y1) 上下边界(左闭右开)。
 
     算法(参考《分工_B_版面分析.md》§4.1 与 §4.3):
@@ -49,6 +49,8 @@ def split_lines(bin_img: np.ndarray, min_h: int = 28) -> list[tuple[int, int]]:
       3. 连续段高度 >= min_h 才算一行(过滤噪点);不够高就丢弃
       4. 扫到结尾还没闭合的段,收尾为 (start, 图高)
 
+    min_h 不能按"大板书"固定成 28: 打印文档/投影截图缩到 1600px 后,
+    正文行高常常只有 16~24px,会被整行丢掉。默认 16 是兼顾两者。
     验证: test_empty_image 应返回 [];有两行字、中间空 5 行的图应返回 2 个区间。
     """
     row_proj = (bin_img > 0).sum(axis=1)   # 每行的前景像素数(字=白)

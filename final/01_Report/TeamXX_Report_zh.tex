@@ -122,7 +122,7 @@ pdflatex 编译（0.6 秒，xelatex 约 3.2 秒），带 300 毫秒防抖，并�
 pip install -r requirements.txt
 python main.py <board_photo> <output_dir>   # result.tex / result.pdf
 python -m gui.main_window                   # 图形界面
-python -m pytest -q                         # 45 个快速测试
+python -m pytest -q                         # 46 个快速测试
 \end{verbatim}
 
 需要 Python 3.12；导出 PDF 需要 xelatex（TeX Live 或 MiKTeX），
@@ -145,7 +145,7 @@ python -m pytest -q                         # 45 个快速测试
 AI 还要逐页上传并远程推理（11 行板书约 10 秒），因此用 Engine 下拉框
 让用户按“速度 / 手写支持”取舍。
 
-质量由 45 个快速测试（冻结接口契约、验收标准、指标与解析测试、代码归属覆盖）
+质量由 46 个快速测试（冻结接口契约、验收标准、指标与解析测试、代码归属覆盖）
 和 2 个真实模型端到端慢速测试守护。每个源码文件都有主讲人与一位不同的互审人。
 
 \section{结果与局限}
@@ -160,7 +160,7 @@ AI 还要逐页上传并远程推理（11 行板书约 10 秒），因此用 Eng
 行分类正确 & 100\% \\
 文字 CER（越低越好） & 0.0\% \\
 公式完全匹配 & 50\% \\
-公式相似度（1$-$CER） & 71.4\% \\
+公式相似度（1$-$CER） & $\sim$70\% \\
 \bottomrule
 \end{tabular}
 \end{center}

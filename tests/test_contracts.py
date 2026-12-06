@@ -119,6 +119,16 @@ def test_analyze_layout_returns_valid_regions() -> None:
         "order 必须是从 0 开始连续递增"
 
 
+def test_split_lines_keeps_dense_document_rows() -> None:
+    """打印文档的行高可能只有 20px,不能按大板书的 28px 阈值整行丢掉。"""
+    from layout.segment import split_lines
+
+    img = np.zeros((90, 240), np.uint8)
+    img[10:30, 20:220] = 255
+    img[50:70, 20:220] = 255
+    assert split_lines(img) == [(10, 30), (50, 70)]
+
+
 # ---------------------------------------------------------------- 合成(C)
 
 

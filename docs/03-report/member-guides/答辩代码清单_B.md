@@ -59,7 +59,7 @@ def ensure_foreground_white(bin_img):
 ```python
 row_proj = (bin_img > 0).sum(axis=1)
 # 0 → 有字：一行开始；有字 → 0：一行结束
-# 高度 < min_h(28) 当噪声丢掉
+# 高度 < min_h(默认 16) 当噪声丢掉
 ```
 
 **碎片合并 `_merge_fragments`**：
@@ -67,6 +67,9 @@ row_proj = (bin_img > 0).sum(axis=1)
 - 现象：`\sum_{k}` 的 k 与 Σ 之间有一行空白，被切成独立 Region；
 - 条件：与上一段间隙 ≤ `max(6, 0.4×上一段高度)` **且** 本段高度 ≤ `0.6×上一段高度`；
 - 结果：并回上一行，避免 order 错位。
+
+**行高阈值**：默认 16px 是兼顾板书与打印文档；固定 28px 会把缩放后的
+PDF/文档正文整行丢掉（实测 20px 行高全部消失）。
 
 ### 2.3 组装 Region（`analyze_layout`）
 

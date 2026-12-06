@@ -201,7 +201,7 @@ python main.py assets/test_text.png data/exports
 python -m pytest -q
 ```
 
-期望：5 个区域 / 5 个块；tex + PDF；测试 45 passed。
+期望：5 个区域 / 5 个块；tex + PDF；测试 46 passed。
 
 ---
 

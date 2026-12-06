@@ -1,6 +1,6 @@
 # Board2TeX 自动评估报告
 
-> 生成时间: 2026-12-06 17:42
+> 生成时间: 2026-12-06 19:59
 > 数据: `assets/eval/` 的合成板书(纯白底、印刷体、无透视)。
 > **口径说明**:这组数字衡量的是算法链路是否正确,不代表手机实拍效果;
 > 实拍可用率请用 `--mode manual` 按 `eval/labels.csv` 统计。
@@ -16,7 +16,7 @@
 | 文字行 CER(越低越好) | 0.0% |
 | 文字行完全正确 | 100% |
 | 公式行完全匹配 | 50% |
-| 公式行相似度(1 - CER) | 71.4% |
+| 公式行相似度(1 - CER) | 70.3% |
 
 ## 逐图明细
 
@@ -55,11 +55,11 @@
 | 0 | `Limits` | `Limits` | CER 0% |
 | 1 | `\lim_x\to0\frac\sinxx=1` | `\lim_x\to0\frac\sinxx=1` | 完全匹配 |
 | 2 | `A function is continuous when the limit equals the value` | `A function is continuous when the limit equals the value` | CER 0% |
-| 3 | `f'(x)=\lim_h\to0\fracf(x+h)-f(x)h` | `f'(X)=\verti\mid|p\mid_\theta\fracf(x+h)-f(x)h` | 相似 42% |
+| 3 | `f'(x)=\lim_h\to0\fracf(x+h)-f(x)h` | `f'(X)=\verti\mid|i\mid|i\mid\to_0\fracf(x+h)-f(x)h` | 相似 36% |
 
 ### board_04.png
 
 | # | 期望 | 预测 | 结果 |
 |---|---|---|---|
 | 0 | `Euler Identity` | `Euler Identity` | CER 0% |
-| 1 | `e^i\pi+1=0` | `\Theta^I/T\mathbbT\perp\bigcup` | 相似 0% |
+| 1 | `e^i\pi+1=0` | `\in'\pi\longmapsto\perp0` | 相似 0% |

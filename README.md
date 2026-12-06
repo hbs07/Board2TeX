@@ -152,7 +152,7 @@ final/                  # 期末提交材料（报告/代码/演示/个人清单
 ## 测试
 
 ```powershell
-python -m pytest -q            # 快速套件：45 passed（不加载模型，约 20s）
+python -m pytest -q            # 快速套件：46 passed（不加载模型，约 20s）
 python -m pytest -q -m slow    # 完整套件：额外 2 条真模型端到端
 ```
 
@@ -172,7 +172,7 @@ python -m eval.run_eval              # 自动指标 → data/eval/report.md
 python -m eval.run_eval --mode manual  # 实拍可用率（按 eval/labels.csv）
 ```
 
-当前合成集（4 张 / 15 行）：**行数 100% · 分类 100% · 文字 CER 0.0% · 公式完全匹配 50%（相似度 71.4%）**。
+当前合成集（4 张 / 15 行）：**行数 100% · 分类 100% · 文字 CER 0.0% · 公式完全匹配 50%（相似度约 70%）**。
 合成集不代表手机实拍；实拍需按人工可用率口径单独统计。详见
 [docs/03-report/Board2TeX_评估报告.md](docs/03-report/Board2TeX_评估报告.md)。
 
