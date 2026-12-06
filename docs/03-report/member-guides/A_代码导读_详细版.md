@@ -1,4 +1,4 @@
-# A（组长）代码逐函数讲解
+# A（组长）代码导读（详细版）
 
 > 适用：期末答辩前 2~3 天。
 > 目标：A 作为组长，能讲清**整条链路 + 自己负责的文件 + 关键取舍**；
@@ -700,3 +700,263 @@ return "\n\n\\newpage\n\n".join(pages)
 | `_set_run_font/_fill_text/set_notes` | `None` |
 | `build/new_slide` | python-pptx slide 对象 |
 | `main` | `None` |
+
+---
+
+# 9. `doc = compose_document(regions)` 到底是什么
+
+> 这是最容易问混的一个点：`doc` 不是函数，是 `compose_document` 返回的**字典**。
+
+## 9.1 函数本体
+
+`compose/builder.py`：
+
+```python
+def compose_document(regions: list[dict]) -> dict:
+    from recog.engine import recognize
+
+    blocks = [recognize(r) for r in regions]
+    body = build_body(blocks)
+    return {
+        "blocks": blocks,
+        "tex_source": TEMPLATE.replace("% BODY", body),
+    }
+```
+
+## 9.2 返回值类型
+
+```python
+doc: dict
+```
+
+结构必须符合冻结契约：
+
+```python
+Document = {
+    "blocks": [Block, ...],
+    "tex_source": str,
+}
+```
+
+## 9.3 两个 key 分别是什么
+
+| key | 类型 | 用途 |
+|---|---|---|
+| `blocks` | `list[dict]` | GUI 编辑区的源数据；每一行一个 Block |
+| `tex_source` | `str` | 完整可编译的 LaTeX 文档，预览/导出直接用它 |
+
+Block 的字段：
+
+```python
+{
+    "order": int,          # 行号，从 0 开始
+    "type": str,           # "text" 或 "formula"
+    "content": str,        # 识别出的原始内容
+    "latex": str,          # 真正写入 tex 的内容
+    "confidence": float,   # 置信度
+    "bbox": (x, y, w, h),  # 在原图中的位置
+}
+```
+
+## 9.4 一个具体例子
+
+假设 `regions` 只有两行：
+
+```python
+regions = [
+    {..., "type": "text",    "order": 0},
+    {..., "type": "formula", "order": 1},
+]
+```
+
+返回的 `doc` 大概是：
+
+```python
+doc = {
+    "blocks": [
+        {
+            "order": 0,
+            "type": "text",
+            "content": "Derivative Rules",
+            "latex": "Derivative Rules",
+            "confidence": 0.99,
+            "bbox": (60, 100, 500, 50),
+        },
+        {
+            "order": 1,
+            "type": "formula",
+            "content": r"\frac{d}{dx}x^2=2x",
+            "latex": r"\frac{d}{dx}x^2=2x",
+            "confidence": 0.8,
+            "bbox": (60, 200, 600, 80),
+        },
+    ],
+    "tex_source": (
+        "\\documentclass[12pt]{article}\n"
+        "\\usepackage{amsmath, amssymb}\n"
+        "\\usepackage[margin=2.5cm]{geometry}\n"
+        "\\begin{document}\n"
+        "\\section*{Board2TeX Export}\n"
+        "Derivative Rules\n\n"
+        "$$ \\frac{d}{dx}x^2=2x $$\n"
+        "\\end{document}\n"
+    ),
+}
+```
+
+## 9.5 它和 `pipeline()` 的返回值区别
+
+```python
+pre, regions, doc = pipeline(path)
+```
+
+- `pre`：预处理结果；
+- `regions`：版面切出来的行；
+- `doc`：识别 + 合成后的 Document。
+
+`doc` 是最后交给 GUI 的东西。
+
+## 9.6 它和 `merge_documents()` 的区别
+
+```python
+doc, page_sizes = merge_documents(docs)
+```
+
+- `merge_documents` 返回 **两个值**；
+- `doc` 还是 Document；
+- `page_sizes` 是单独的列表，GUI 存在 `self._page_sizes`。
+
+`page_sizes` 不在 `doc` 里面，这是常见追问点。
+
+## 9.7 GUI 里怎么用 doc
+
+```python
+self.doc = doc
+```
+
+- 编辑区渲染 `self.doc["blocks"]`；
+- 编辑一行 → 写回 `block["latex"]`；
+- `_rebuild_tex()` 重新 `build_body` → 更新 `self.doc["tex_source"]`；
+- 预览/导出读取 `self.doc["tex_source"]`。
+
+一句话：
+
+> `blocks` 是编辑用的源数据，`tex_source` 是编译用的最终稿；`_rebuild_tex()` 负责让两者同步。
+
+---
+
+# 10. `OCR_MODEL` 这一行是什么
+
+```python
+OCR_MODEL = os.environ.get("B2T_OCR_MODEL", "en_PP-OCRv5_mobile_rec")
+```
+
+## 10.1 逐段解释
+
+```python
+os.environ.get("B2T_OCR_MODEL", "en_PP-OCRv5_mobile_rec")
+```
+
+1. 先查环境变量 `B2T_OCR_MODEL`；
+2. 有值就用它；
+3. 没值就用默认 `en_PP-OCRv5_mobile_rec`。
+
+等价于：
+
+```python
+if "B2T_OCR_MODEL" in os.environ:
+    OCR_MODEL = os.environ["B2T_OCR_MODEL"]
+else:
+    OCR_MODEL = "en_PP-OCRv5_mobile_rec"
+```
+
+## 10.2 默认模型名拆解
+
+```text
+en                 英文
+PP-OCRv5           PaddleOCR 第 5 代
+mobile             轻量版，CPU 快
+rec                只做识别，不做检测
+```
+
+为什么只做识别：
+
+> layout 已经把板书切成一行一行，`TextRecognition` 直接识别每一行即可；再跑检测模型是浪费。
+
+## 10.3 在哪里使用
+
+`recog/ocr_engine.py`：
+
+```python
+from config import OCR_MODEL
+
+model_name = os.environ.get("B2T_OCR_MODEL", OCR_MODEL)
+_ocr = TextRecognition(model_name=model_name)
+```
+
+## 10.4 如何覆盖
+
+PowerShell：
+
+```powershell
+$env:B2T_OCR_MODEL = "PP-OCRv5_mobile_rec"
+python -m gui.main_window
+```
+
+cmd：
+
+```cmd
+set B2T_OCR_MODEL=PP-OCRv5_mobile_rec
+python -m gui.main_window
+```
+
+常用模型：
+
+| 模型 | 适用 |
+|---|---|
+| `en_PP-OCRv5_mobile_rec` | 默认，英文，最快 |
+| `PP-OCRv5_mobile_rec` | 中英文混合，mobile |
+| `PP-OCRv5_server_rec` | 精度更高，但 CPU 很慢，不建议演示 |
+
+注意：
+
+- 设置后要**重启程序**；
+- 不要设成空字符串，否则不会回退默认值；
+- 环境变量只影响本地文字识别，不影响 AI 链路。
+
+---
+
+# 11. 两小时代码阅读任务单
+
+## 第 1 小时：主链路
+
+| 时间 | 文件 | 完成标准 |
+|---|---|---|
+| 10 min | `main.py` + 三个结构 | 能默写 `pipeline` 返回 `(pre, regions, doc)` |
+| 15 min | `preprocess/pipeline.py` | 能解释 `imdecode`、`MAX_SIDE`、返回 dict |
+| 15 min | `gui/exporter.py` | 能解释 `compile_pdf` 的返回/异常/四个细节 |
+| 20 min | `gui/preview.py` + `preview_pane.py` | 能解释防抖、线程池、DPR、返回值 |
+
+## 第 2 小时：GUI
+
+| 时间 | 文件 | 完成标准 |
+|---|---|---|
+| 30 min | `gui/main_window.py` 状态 + 编辑 + 结构操作 | 能解释 `page_sizes` 和删除/合并 |
+| 15 min | 识别部分 | 能画出 `on_recognize → on_run → worker → 信号` |
+| 10 min | 导出/笔记 | 能解释 `_rebuild_tex` 在哪些地方调用 |
+| 5 min | 自检 | 回答第 7 节 8 个问题 |
+
+---
+
+# 12. 最终自检：必须脱口而出的 10 句话
+
+1. `pipeline()` 返回 `(pre, regions, doc)`。
+2. `pre` 是 `{"binary", "bgr"}`。
+3. `regions` 是 `list[Region]`。
+4. `doc` 是 `{"blocks": list[Block], "tex_source": str}`。
+5. `doc["blocks"]` 是编辑源数据，`doc["tex_source"]` 是编译稿。
+6. `_rebuild_tex()` 用 blocks 重建 tex_source。
+7. `page_sizes` 不在 doc 里，GUI 单独保存。
+8. `compile_pdf()` 返回 PDF 路径，失败抛 `RuntimeError`。
+9. GUI 槽函数大多返回 `None`，结果在状态/信号/文件里。
+10. `OCR_MODEL` 是本地文字识别模型名，可用 `B2T_OCR_MODEL` 覆盖。
