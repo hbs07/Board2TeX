@@ -315,6 +315,18 @@ QPushButton#rowBtn {{
     max-width: 26px;
     border-radius: 6px;
 }}
+QPushButton#rowDeleteBtn {{
+    padding: 2px 2px;
+    font-size: 15px;
+    min-width: 20px;
+    max-width: 26px;
+    border-radius: 6px;
+    color: {COLORS["danger"]};
+}}
+QPushButton#rowDeleteBtn:hover {{
+    background: {COLORS["danger_bg"]};
+    border-color: {COLORS["danger_border"]};
+}}
 QLabel#zoomLabel {{
     color: {COLORS["muted"]};
     font-size: 11px;

@@ -100,8 +100,9 @@ python main.py assets/test_text.png data/exports
 | 演示动作 | 代码 |
 |---|---|
 | 导入照片（自动识别） | `on_import` → `on_recognize` → 按 Engine 走 `vlm.transcribe_array` 或 `pipeline` |
+| 裁剪/透视矫正 | `on_crop` → `CropDialog` → `cv2.warpPerspective` → 重新识别 |
 | 改一行 | `show_blocks` → `_on_block_edited` → `_rebuild_tex` |
-| 行合并/分页/页合并 | `_merge_row` / `_split_page` / `_merge_page` → `compose.builder` |
+| 删除整行/行合并/分页/页合并 | `_delete_block` / `_merge_row` / `_split_page` / `_merge_page` → `compose.builder` |
 | 实时预览 | `PreviewPane.schedule` → 后台 pdflatex → `render_pdf_pages` |
 | 导出 PDF | `_rebuild_tex` → `export_tex` → `compile_pdf` |
 | 存入笔记 | `on_save_note` → `append_to_note` |

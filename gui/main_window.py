@@ -26,6 +26,7 @@ from __future__ import annotations
 import os
 import re
 import threading
+import time
 
 import numpy as np
 
@@ -188,6 +189,21 @@ class MainWindow(QMainWindow):
         header.addSpacing(10)
         header.addWidget(subtitle)
         header.addStretch()
+
+        engine_label = QLabel("Engine")
+        engine_label.setObjectName("engineLabel")
+        self.engine_combo = QComboBox()
+        self.engine_combo.addItems(["Auto", "Local", "AI"])
+        self.engine_combo.setCurrentIndex(0)
+        self.engine_combo.setFixedWidth(88)
+        self.engine_combo.setCursor(Qt.PointingHandCursor)
+        self.engine_combo.setToolTip(
+            "Auto: AI if API is configured, else local / 自动\n"
+            "Local: PaddleOCR + pix2tex, offline and faster / 本地\n"
+            "AI: vision model, needs API and takes longer / AI"
+        )
+        header.addWidget(engine_label)
+        header.addWidget(self.engine_combo)
         root.addLayout(header)
 
         # ---- 按钮行 ----
@@ -198,8 +214,9 @@ class MainWindow(QMainWindow):
             ("Import", self.on_import, "", "Import images (replace current) / 重新导入"),
             ("Add Images", self.on_add_images, "", "Append photos; only new ones are recognized / 追加图片"),
             ("View Source", self.on_view_image, "", "View original photo(s), zoomable / 查看原图"),
+            ("Crop", self.on_crop, "", "Crop / correct perspective of a page / 裁剪并矫正"),
             ("Reorder", self.on_reorder_images, "", "Reorder pages / 调整页顺序"),
-            ("Undo", self._undo, "", "Undo last merge / page break / 撤销"),
+            ("Undo", self._undo, "", "Undo last merge / page break / delete / 撤销"),
             ("Recognize", self.on_recognize, "primary", "Recognize with the selected engine / 按所选引擎识别"),
             ("Export .tex", self.on_export_tex, "", "Export LaTeX source / 导出 .tex"),
             ("Export PDF", self.on_export_pdf, "accent", "Compile with xelatex / 导出 PDF"),
@@ -217,21 +234,6 @@ class MainWindow(QMainWindow):
             btn.clicked.connect(slot)
             btn_row.addWidget(btn)
         btn_row.addStretch()
-
-        engine_label = QLabel("Engine")
-        engine_label.setObjectName("engineLabel")
-        self.engine_combo = QComboBox()
-        self.engine_combo.addItems(["Auto", "Local", "AI"])
-        self.engine_combo.setCurrentIndex(0)
-        self.engine_combo.setFixedWidth(88)
-        self.engine_combo.setCursor(Qt.PointingHandCursor)
-        self.engine_combo.setToolTip(
-            "Auto: AI if API is configured, else local / 自动\n"
-            "Local: PaddleOCR + pix2tex, offline and faster / 本地\n"
-            "AI: vision model, needs API and takes longer / AI"
-        )
-        btn_row.addWidget(engine_label)
-        btn_row.addWidget(self.engine_combo)
         root.addLayout(btn_row)
 
         # ---- 左卡片: 编辑区(占一半) ----
@@ -453,6 +455,14 @@ class MainWindow(QMainWindow):
             split.clicked.connect(lambda _=False, o=order: self._split_page(o))
             row_layout.addWidget(split)
 
+            delete = QPushButton("×")
+            delete.setObjectName("rowDeleteBtn")
+            delete.setFixedWidth(26)
+            delete.setCursor(Qt.PointingHandCursor)
+            delete.setToolTip("Delete this row / 删除整行")
+            delete.clicked.connect(lambda _=False, o=order: self._delete_block(o))
+            row_layout.addWidget(delete)
+
             self.editor_layout.addWidget(row)
             self.block_edits[order] = edit
 
@@ -528,7 +538,7 @@ class MainWindow(QMainWindow):
         self.show_blocks()
         self.preview_pane.compile_now(self.doc["tex_source"])
         self._update_undo_btn()
-        self.statusBar().showMessage("Undone last merge / page break")
+        self.statusBar().showMessage("Undone last structural change")
 
     def _merge_row(self, order: int) -> None:
         """把第 order 行并入上一行(可跨页)。"""
@@ -551,6 +561,39 @@ class MainWindow(QMainWindow):
         self.show_blocks()
         self.preview_pane.compile_now(self.doc["tex_source"])
         self.statusBar().showMessage(f"Merged row {order} into previous")
+
+    def _delete_block(self, order: int) -> None:
+        """删除整行(可撤销);页被删空时同步移除页标题。"""
+        if not self.doc:
+            return
+        if order < 0 or order >= len(self.doc["blocks"]):
+            return
+
+        from compose.builder import delete_block
+
+        if not self._page_sizes:
+            self._page_sizes = [len(self.doc["blocks"])]
+
+        page, acc = None, 0
+        for p, size in enumerate(self._page_sizes):
+            acc += size
+            if order < acc:
+                page = p
+                break
+        old_pages = len(self._page_sizes)
+
+        self._push_undo()
+        self.doc["blocks"], self._page_sizes = delete_block(
+            self.doc["blocks"], self._page_sizes, order
+        )
+        if (len(self._page_sizes) < old_pages
+                and page is not None and page < len(self._page_labels)):
+            del self._page_labels[page]
+
+        self._rebuild_tex()
+        self.show_blocks()
+        self.preview_pane.compile_now(self.doc["tex_source"])
+        self.statusBar().showMessage(f"Deleted row {order} — undo available")
 
     def _merge_page(self, page_index: int) -> None:
         """把第 page_index 页并入上一页(去掉 \newpage)。"""
@@ -808,6 +851,72 @@ class MainWindow(QMainWindow):
 
         titles = [os.path.basename(p) for p in self.image_paths]
         show_image_dialog(self, self._image_pixmaps, titles)
+
+    def on_crop(self):
+        """框选屏幕四角,做透视矫正并重新识别(会清空当前编辑)。"""
+        if not self.image_paths:
+            QMessageBox.information(self, "Notice", "Import images first")
+            return
+
+        page = 0
+        if len(self.image_paths) > 1:
+            labels = [
+                f"{i + 1}. {os.path.basename(p)}"
+                for i, p in enumerate(self.image_paths)
+            ]
+            choice, ok = QInputDialog.getItem(
+                self, "Crop image", "Which page?", labels, 0, False
+            )
+            if not ok:
+                return
+            page = labels.index(choice)
+
+        if self.doc and self.doc.get("blocks"):
+            answer = QMessageBox.question(
+                self, "Crop image",
+                "Cropping will re-recognize all images and replace current "
+                "edits. Continue?\n\n裁剪后会重新识别全部图片，当前编辑会被替换。",
+                QMessageBox.Yes | QMessageBox.No,
+                QMessageBox.No,
+            )
+            if answer != QMessageBox.Yes:
+                return
+
+        from gui.crop_dialog import CropDialog
+
+        dialog = CropDialog(self.image_paths[page], self)
+        if dialog.exec_() != QDialog.Accepted:
+            return
+        cropped = dialog.cropped()
+        if cropped is None or cropped.size == 0:
+            QMessageBox.warning(self, "Crop failed", "The selected area is too small.")
+            return
+
+        import cv2
+
+        out_dir = os.path.join("data", "crops")
+        os.makedirs(out_dir, exist_ok=True)
+        stem = os.path.splitext(os.path.basename(self.image_paths[page]))[0]
+        out_path = os.path.join(
+            out_dir, f"{stem}_crop_{int(time.time() * 1000)}.png"
+        )
+        ok, encoded = cv2.imencode(".png", cropped)
+        if not ok:
+            QMessageBox.warning(self, "Crop failed", "Cannot encode the cropped image.")
+            return
+        encoded.tofile(out_path)       # 兼容中文路径
+
+        self.image_paths[page] = out_path
+        self._image_pixmaps[page] = ndarray_to_qpixmap(cropped)
+        self._page_labels = [os.path.basename(p) for p in self.image_paths]
+        self.doc = None
+        self.regions = []
+        self._page_sizes = []
+        self._clear_undo()
+        self.show_blocks()
+        self.preview_pane.clear()
+        self.statusBar().showMessage("Cropped image — re-recognizing…")
+        self.on_recognize()
 
     def _engine_mode(self) -> str:
         """当前选择的识别引擎: auto / local / ai。"""

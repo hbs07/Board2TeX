@@ -110,5 +110,5 @@ final/
 ```powershell
 python tools/make_code_zip.py        # final/02_Source_Code/TeamXX_Source_Code.zip
 python tools/check_code_ownership.py # 每个 .py 都有主讲+互审
-python -m pytest -q                  # 44 passed
+python -m pytest -q                  # 46 passed
 ```

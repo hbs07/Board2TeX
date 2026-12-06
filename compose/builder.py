@@ -195,6 +195,29 @@ def move_block(blocks: list[dict], page_sizes: list[int],
     return new_blocks, new_sizes
 
 
+def delete_block(blocks: list[dict], page_sizes: list[int],
+                 index: int) -> tuple[list[dict], list[int]]:
+    """删除第 index 行;order 重新连续编号,页大小同步减一。
+
+    删除后若某页变空且还有其他页,就把这一页从 page_sizes 里移除
+    (GUI 据此同步删 page_labels)。只剩一页时保留 [0],允许空文档。
+    """
+    if index < 0 or index >= len(blocks):
+        return list(blocks), list(page_sizes)
+
+    src_page = _page_of(page_sizes, index)
+
+    new_blocks = list(blocks)
+    del new_blocks[index]
+    new_blocks = [dict(b, order=i) for i, b in enumerate(new_blocks)]
+
+    new_sizes = list(page_sizes)
+    new_sizes[src_page] -= 1
+    if new_sizes[src_page] == 0 and len(new_sizes) > 1:
+        del new_sizes[src_page]
+    return new_blocks, new_sizes
+
+
 def merge_block_contents(a: dict, b: dict) -> dict:
     """把相邻两行的内容合成一行。
 

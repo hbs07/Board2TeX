@@ -75,6 +75,8 @@ PDF export needs xelatex (TeX Live / MiKTeX); live preview also uses pdftoppm
 - The GUI toolbar has an Engine selector: Auto / Local / AI.
   Auto uses AI when an API key is configured, otherwise local; Local forces
   PaddleOCR + pix2tex; AI forces the vision model.
+- Use Crop to drag four corners around a projected screen; it applies a
+  perspective warp before recognition (useful for phone photos).
 - Local recognition runs in a background thread, so the window stays responsive
   while models load. Text uses the English mobile OCR model (about 0.7 s/line);
   the pix2tex formula model may take about 1 min on its first cold start, then

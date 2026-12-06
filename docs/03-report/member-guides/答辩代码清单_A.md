@@ -105,7 +105,7 @@ self._page_labels: list[str]       # 页标题
 ```
 Import/Add → image_paths
 Recognize  → 按 Engine 选 Local/AI → pre/regions/doc（AI 直接给 doc）
-编辑/合并  → doc["blocks"] + page_sizes
+编辑/删除/合并 → doc["blocks"] + page_sizes
 Export     → 读 doc
 ```
 
@@ -201,7 +201,7 @@ python main.py assets/test_text.png data/exports
 python -m pytest -q
 ```
 
-期望：5 个区域 / 5 个块；tex + PDF；测试 44 passed。
+期望：5 个区域 / 5 个块；tex + PDF；测试 46 passed。
 
 ---
 

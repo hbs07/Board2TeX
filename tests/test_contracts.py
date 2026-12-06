@@ -240,6 +240,28 @@ def test_move_block_within_and_across_pages() -> None:
     assert sizes == [2, 1]
 
 
+def test_delete_block_updates_orders_and_pages() -> None:
+    """删除整行: order 连续重排;页大小减一;空页从多页文档移除。"""
+    from compose.builder import delete_block
+
+    def make():
+        return [
+            {"order": i, "type": "text", "content": f"t{i}",
+             "latex": f"t{i}", "confidence": 0.9, "bbox": (0, 0, 1, 1)}
+            for i in range(3)                 # 页1: t0,t1;页2: t2
+        ]
+
+    blocks, sizes = delete_block(make(), [2, 1], 1)
+    assert [b["content"] for b in blocks] == ["t0", "t2"]
+    assert [b["order"] for b in blocks] == [0, 1]
+    assert sizes == [1, 1]
+
+    # 删掉页2唯一一行: 空页被移除
+    blocks, sizes = delete_block(make(), [2, 1], 2)
+    assert [b["content"] for b in blocks] == ["t0", "t1"]
+    assert sizes == [2]
+
+
 def test_merge_row_same_page_and_cross_page() -> None:
     """两行合并: 同页页大小 -1;跨页只让源页 -1。"""
     from compose.builder import merge_row
