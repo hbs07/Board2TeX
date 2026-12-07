@@ -15,6 +15,7 @@ python tools/make_code_zip.py
 - `main.py`、`config.py`、`requirements.txt`、`README.md`
 - `preprocess/`、`layout/`、`recog/`、`compose/`、`gui/`、`vault/`、`eval/`
 - 自动生成的 `README.md`（安装与运行命令）
+- zip 内 `.py` 已删除行内注释和模块/类说明，只保留每个函数首行的作用说明
 
 ## 不包含（按要求）
 

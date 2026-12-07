@@ -17,6 +17,7 @@
 
 from __future__ import annotations
 
+import ast
 import os
 import sys
 import zipfile
@@ -72,6 +73,8 @@ PDF export needs xelatex (TeX Live / MiKTeX); live preview also uses pdftoppm
 
 - Per course requirement, this package contains core code only:
   no datasets, test images, results, tests or documentation.
+- For submission readability, inline comments and module/class docstrings are
+  removed; each function keeps a one-line docstring describing its purpose.
 - The GUI toolbar has an Engine selector: Auto / Local / AI.
   Auto uses AI when an API key is configured, otherwise local; Local forces
   PaddleOCR + pix2tex; AI forces the vision model.
@@ -113,6 +116,54 @@ def _iter_files():
                     yield path
 
 
+def _first_doc_line(value: str) -> str:
+    """取 docstring 的第一行非空文字，作为函数作用说明。"""
+    for line in value.splitlines():
+        line = line.strip()
+        if line:
+            return line
+    return ""
+
+
+def _strip_docstring(node: ast.AST, keep_first_line: bool) -> None:
+    """删除类/模块 docstring；函数只保留第一行作用说明。"""
+    body = getattr(node, "body", None)
+    if not body:
+        return
+    first = body[0]
+    if not (isinstance(first, ast.Expr)
+            and isinstance(first.value, ast.Constant)
+            and isinstance(first.value.value, str)):
+        return
+
+    if keep_first_line:
+        line = _first_doc_line(first.value.value)
+        if line:
+            first.value.value = line
+        else:
+            del body[0]
+    else:
+        del body[0]
+
+    if not body:
+        body.append(ast.Pass())
+
+
+def _compact_python(source: str, filename: str) -> str:
+    """去掉注释和大部分 docstring，只保留函数首行作用说明。"""
+    tree = ast.parse(source, filename=filename)
+    _strip_docstring(tree, keep_first_line=False)       # 模块说明删掉
+
+    for node in ast.walk(tree):
+        if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)):
+            _strip_docstring(node, keep_first_line=True)
+        elif isinstance(node, ast.ClassDef):
+            _strip_docstring(node, keep_first_line=False)
+
+    ast.fix_missing_locations(tree)
+    return ast.unparse(tree) + "\n"
+
+
 def main() -> int:
     out = sys.argv[1] if len(sys.argv) > 1 else DEFAULT_OUT
     out = os.path.abspath(out)
@@ -124,7 +175,12 @@ def main() -> int:
     with zipfile.ZipFile(out, "w", zipfile.ZIP_DEFLATED) as zf:
         for path in _iter_files():
             arcname = os.path.relpath(path, ROOT).replace("\\", "/")
-            zf.write(path, arcname)
+            if path.endswith(".py"):
+                with open(path, encoding="utf-8") as fh:
+                    source = fh.read()
+                zf.writestr(arcname, _compact_python(source, path))
+            else:
+                zf.write(path, arcname)
             count += 1
         zf.writestr("README.md", ZIP_README)
         count += 1
