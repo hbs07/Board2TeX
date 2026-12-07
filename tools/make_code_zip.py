@@ -30,6 +30,11 @@ DEFAULT_OUT = os.path.join(ROOT, "final", "02_Source_Code",
 INCLUDE_DIRS = ["preprocess", "layout", "recog", "compose", "gui",
                 "vault", "eval"]
 INCLUDE_FILES = ["main.py", "config.py", "requirements.txt"]
+EXAMPLE_FILES = [
+    "example/test_local.png",
+    "example/test_ai1.jpg",
+    "example/test_ai2.jpg",
+]
 
 EXCLUDE_DIRS = {"__pycache__", ".pytest_cache", ".venv_b2t", ".venv",
                 "data", "example", "final"}
@@ -52,6 +57,7 @@ OCR/formula recognition, LaTeX composition, desktop GUI, notes, evaluation).
     gui/               PyQt5 GUI, live preview, export, notes dialog
     vault/             SQLite notes
     eval/              metrics and evaluation entry
+    example/           sample images for local / AI recognition
 
 ## Requirements
 
@@ -64,10 +70,12 @@ PDF export needs xelatex (TeX Live / MiKTeX); live preview also uses pdftoppm
 
 ## Run
 
-    python main.py <board_photo> <output_dir>
+    python main.py example/test_local.png data/exports
     # result.tex, and result.pdf if xelatex is available
 
     python -m gui.main_window
+    # For AI recognition, import example/test_ai1.jpg and example/test_ai2.jpg
+    # and choose Engine = AI (or Auto with an API key).
 
 ## Notes
 
@@ -84,6 +92,8 @@ PDF export needs xelatex (TeX Live / MiKTeX); live preview also uses pdftoppm
   about 2 s. Override the OCR model with B2T_OCR_MODEL if needed.
 - AI recognition (handwriting / two-column) is optional and needs:
       B2T_VLM_API_KEY, B2T_VLM_BASE_URL, B2T_VLM_MODEL
+  A school API key can be requested at:
+      https://hpc.westlake.edu.cn/#/ai-campus
   It uploads each page and adds remote-inference latency (about 10 s for an
   11-line board); choose Local for printed boards or offline demos.
 - Never commit API keys; keep them in environment variables.
@@ -100,7 +110,7 @@ def _should_skip(path: str) -> bool:
 
 
 def _iter_files():
-    for name in INCLUDE_FILES:
+    for name in INCLUDE_FILES + EXAMPLE_FILES:
         path = os.path.join(ROOT, name)
         if os.path.isfile(path):
             yield path

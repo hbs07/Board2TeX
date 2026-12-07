@@ -137,17 +137,22 @@ stateless and unit-testable. Contract tests check every frozen field.
 
 \begin{verbatim}
 pip install -r requirements.txt
-python main.py <board_photo> <output_dir>   # result.tex / result.pdf
-python -m gui.main_window                   # desktop GUI
-python -m pytest -q                         # 46 fast tests
+python main.py example/test_local.png data/exports  # local demo
+python main.py <board_photo> <output_dir>           # your own photo
+python -m gui.main_window                           # desktop GUI
+python -m pytest -q                                 # 46 fast tests
 \end{verbatim}
 
-Python 3.12 is required; PDF export needs xelatex (TeX Live or MiKTeX), and
-live preview uses pdftoppm. The AI path is optional: set
-\texttt{B2T\_VLM\_API\_KEY}, \texttt{B2T\_VLM\_BASE\_URL} and
-\texttt{B2T\_VLM\_MODEL}, then choose AI (or Auto) in Engine; without a key,
-Auto falls back to the local pipeline. The same instructions are included in
-the source ZIP.
+The source ZIP includes \path{example/test_local.png} for a quick local run,
+plus \path{example/test_ai1.jpg} and \path{example/test_ai2.jpg} for the
+optional AI path: import them in the GUI and choose AI (or Auto). On the demo
+machine the files are also under
+\texttt{D:\textbackslash{}Board2TeX\textbackslash{}example\textbackslash{}}.
+An API key can be requested at\newline
+\url{https://hpc.westlake.edu.cn/\#/ai-campus}. Python 3.12 is required; PDF
+export needs xelatex (TeX Live or MiKTeX), and live preview uses pdftoppm.
+Without a key, Auto falls back to the local pipeline. The same instructions
+are included in the source ZIP.
 
 \section{Engineering Challenges and Testing}
 

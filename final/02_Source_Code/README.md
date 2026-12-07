@@ -14,12 +14,13 @@ python tools/make_code_zip.py
 
 - `main.py`、`config.py`、`requirements.txt`、`README.md`
 - `preprocess/`、`layout/`、`recog/`、`compose/`、`gui/`、`vault/`、`eval/`
+- `example/test_local.png`（本地识别）、`example/test_ai1.jpg`、`example/test_ai2.jpg`（AI 识别）
 - 自动生成的 `README.md`（安装与运行命令）
 - zip 内 `.py` 已删除行内注释和模块/类说明，只保留每个函数首行的作用说明
 
 ## 不包含（按要求）
 
-- `assets/`（样例图片/评估集）、`data/`（运行结果）
+- `assets/`（其它样例图片/评估集）、`data/`（运行结果）
 - `docs/`、`final/`、`tests/`、`tools/`
 - 虚拟环境、`__pycache__`、数据库、`vlm.local.json`（密钥）
 
@@ -27,10 +28,15 @@ python tools/make_code_zip.py
 
 ```powershell
 pip install -r requirements.txt
-python main.py <board_photo> <output_dir>     # 生成 result.tex / result.pdf
-python -m gui.main_window                     # 图形界面
+python main.py example/test_local.png data/exports   # 推荐本地测试图
+python main.py <board_photo> <output_dir>            # 自己的照片
+python -m gui.main_window                            # 图形界面
 ```
 
+> AI 识别：在 GUI 中导入 `example/test_ai1.jpg` 和 `example/test_ai2.jpg`，
+> 选择 AI（或 Auto）。学校 API key 可在
+> https://hpc.westlake.edu.cn/#/ai-campus 获取。
+>
 > 图形界面工具栏的 **Engine** 可选 Auto / Local / AI；Auto 在未配置 API 时
 > 自动用本地链路。
 > 本地识别在后台线程运行，首次加载模型可能较慢，但窗口不会假死；

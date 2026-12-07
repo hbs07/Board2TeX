@@ -76,7 +76,8 @@ pre, regions, doc = pipeline("board_photo.jpg")   # doc["tex_source"] 可直接�
 .venv_b2t\Scripts\Activate.ps1
 
 python -m gui.main_window                          # 图形界面
-python main.py assets/test_text.png data/exports   # 命令行：照片 → .tex → PDF
+python main.py example/test_local.png data/exports # 推荐本地测试图
+python main.py assets/test_text.png data/exports   # 其它样例
 python -m pytest -q                                # 快速测试（不加载模型）
 ```
 
@@ -99,6 +100,9 @@ python -m pytest -q                                # 快速测试（不加载模
 6. **Save to Note**：选择已有笔记或新建，把当前正文追加进去；**Notes** 窗口可预览/删除。
 
 ### AI 识别配置
+
+学校 API key 可在 <https://hpc.westlake.edu.cn/#/ai-campus> 获取。
+AI 测试图：`example/test_ai1.jpg`、`example/test_ai2.jpg`。
 
 配置二选一（**不要把密钥提交进仓库**）：
 
