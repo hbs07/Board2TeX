@@ -42,7 +42,8 @@ No other AI services were used. Runtime API credentials are stored locally in
 | Area | AI involvement | Human verification |
 |---|---|---|
 | Module skeletons (signatures, type hints, docstrings, placeholders) | Generated from the lead's design | Lead reviewed, completed and ran imports before handing to owners |
-| Integration code (`main.py`, `preprocess/pipeline.py`, `gui/main_window.py`, `gui/exporter.py`) | Drafted the framework from the confirmed design | Lead completed, verified line by line and ran end-to-end |
+| Integration code (`main.py`, `preprocess/pipeline.py`, `gui/exporter.py`) | Drafted the framework from the confirmed design | Lead completed, verified line by line and ran end-to-end |
+| **`gui/main_window.py`** | **Most of the implementation is AI-generated** (window layout, widget wiring, state transitions, local worker/signals); the lead specified behavior and requested changes | Lead reviewed the generated code, connected it to the real pipeline, fixed Qt/threading and close-order issues, and ran the GUI end-to-end |
 | Documentation, slides, speech drafts | Assisted framework drafting | Team edited, completed and approved |
 | Runtime AI recognition (`recog/vlm.py`) | API call + JSON-parsing framework drafted | Members completed the parsing logic and tested on real photos; output editable; Engine can switch back to local |
 
@@ -53,7 +54,9 @@ Members completed the implementations on top of the AI frameworks, and independe
 - Image enhancement (`preprocess/enhance.py`), line segmentation and classification
   (`layout/*`), OCR/formula wrappers (`recog/ocr_engine.py`, `recog/formula.py`),
   LaTeX escaping/composition (`recog/postprocess.py`, `compose/builder.py`),
-  GUI editing/notes (`gui/*`), evaluation (`eval/*`).
+  notes/evaluation (`vault/*`, `eval/*`).
+- GUI behavior specification, notes/dialog integration, Qt/threading debugging,
+  and review of the AI-generated `gui/main_window.py` implementation.
 - Debugging (Chinese path handling, Qt/torch DLL order, preview DPR, OCR 3.x fallback),
   test cases and all technical decisions.
 
@@ -65,8 +68,8 @@ maintained in `docs/03-report/member-guides/代码归属与互审表.md` and che
 
 | Category | Estimated share | Meaning |
 |---|---|---|
-| AI-generated | **~30%** | produced by AI and used with little or no modification (boilerplate, skeletons, simple wrappers) |
-| AI-assisted + member-written | **~70%** | AI-assisted framework drafts that members completed, reviewed, rewrote, debugged and validated, plus code written without AI |
+| AI-generated | **~35%** | produced by AI and used with little or no modification (most of `gui/main_window.py`, boilerplate, skeletons, simple wrappers) |
+| AI-assisted + member-written | **~65%** | AI-assisted framework drafts that members completed, reviewed, rewrote, debugged and validated, plus code written without AI |
 
 > The second bucket is merged for a compact report, but it **still contains AI-assisted
 > work** — it is not a claim that all of it was written without AI. Estimates come from
@@ -80,7 +83,7 @@ maintained in `docs/03-report/member-guides/代码归属与互审表.md` and che
 | `layout/` | 35% | 65% | AI drafted the framework for projection/classification; members completed the implementation and tuned thresholds on labelled lines |
 | `recog/` | 25% | 75% | members wrote the original PaddleOCR wrapper; AI drafted the framework for formula/postprocess/engine/VLM, members completed the implementation and reviewed |
 | `compose/` | 40% | 60% | AI drafted the framework for `build_body`/merge helpers; members completed the implementation and verified paragraph/page rules |
-| `gui/` | 30% | 70% | AI drafted the GUI framework and widget skeletons; members completed the editing/notes implementation and verified UX |
+| `gui/` | 60% | 40% | AI generated most of `gui/main_window.py` (layout, widget wiring, state transitions, worker/signals); members specified behavior, completed notes/dialog integration, fixed Qt/threading issues and verified UX |
 | `vault/`, `eval/` | 35% | 65% | AI drafted the framework for schema/metrics; members completed the implementation and verified metrics/report |
 | `tests/`, `tools/` | 45% | 55% | AI drafted the framework for tests/scripts; members completed, ran, fixed and approved |
 
