@@ -2652,3 +2652,146 @@ except Exception:
 ## 30 秒口述版
 
 > GUI 的核心是状态管理：导入/识别更新 `doc`，编辑和结构操作只改 `blocks + page_sizes`，`_rebuild_tex` 生成 `tex_source`；预览在后台线程编译并只显示最新结果，导出前再次重建并调 xelatex 生成 PDF。
+
+---
+
+# Appendix A. 每个函数的作用总表
+
+> 这一节只列“函数名 → 一句话作用 → 返回”，方便你快速查。
+> 详细逐行解释看前面各 Part。
+
+## A.1 `gui/exporter.py`
+
+| 函数 | 作用 | 返回 |
+|---|---|---|
+| `run_hidden(cmd, **kwargs)` | 跑外部命令，Windows 隐藏控制台 | `CompletedProcess` |
+| `has_xelatex()` | 检查是否安装 xelatex | `bool` |
+| `has_pdflatex()` | 检查是否安装 pdflatex | `bool` |
+| `compile_pdf(...)` | 调 LaTeX 引擎把 tex 编成 PDF | `str`，PDF 路径；失败抛 `RuntimeError` |
+| `export_tex(doc, path)` | 把 `doc["tex_source"]` 写成 UTF-8 `.tex` | `None` |
+
+## A.2 `gui/preview.py`
+
+| 函数 | 作用 | 返回 |
+|---|---|---|
+| `_clean(out_dir, pattern)` | 删除目录下匹配的旧预览文件 | `None` |
+| `export_preview_pdf(doc, out_dir, engine)` | 写 preview.tex 并编译成 PDF，优先 pdflatex，失败回退 xelatex | `str`，PDF 路径 |
+| `render_pdf_pages(pdf_path, out_dir, dpi, width_px)` | 用 pdftoppm 把 PDF 每页转成 PNG | `list[str]` |
+| `_page_number(path)` | 从 `page-12.png` 解析页码 | `int` |
+| `create_preview_dialog(parent, doc)` | 编译、渲染并构造预览对话框 | `QDialog` |
+| `show_compiled_preview(parent, doc)` | 创建并 `exec_` 预览弹窗，失败弹窗提示 | `None` |
+
+## A.3 `gui/main_window.py` 顶层函数/worker
+
+| 函数/方法 | 作用 | 返回 |
+|---|---|---|
+| `_icon_path()` | 返回 `assets/board2tex.ico` 的绝对路径 | `str` |
+| `_natural_key(path)` | 生成文件名自然排序 key | `list[int | str]` |
+| `ndarray_to_qpixmap(img)` | NumPy 灰度/BGR → Qt QPixmap | `QPixmap` |
+| `_LocalRecognitionWorker.__init__` | 保存待识别路径，初始化线程句柄 | `None` |
+| `_LocalRecognitionWorker.start` | 启动普通 Python 后台线程 | `None` |
+| `_LocalRecognitionWorker.join` | 等待线程结束，最多 timeout 秒 | `None` |
+| `_LocalRecognitionWorker._run` | 逐张跑 `pipeline`，通过信号发进度/结果/错误 | `None` |
+
+## A.4 `MainWindow`
+
+| 方法 | 作用 | 返回 |
+|---|---|---|
+| `__init__` | 初始化窗口、状态变量、UI | `None` |
+| `_build_ui` | 搭建标题、按钮、Engine、编辑区、预览、状态栏 | `None` |
+| `_add_card_shadow` | 给卡片加淡投影 | `None` |
+| `show_blocks` | 把 `doc["blocks"]` 渲染成一行一个编辑框 | `None` |
+| `_clear_editor` | 清空编辑区所有控件 | `None` |
+| `_move_block` | 上移/下移一行，可跨页，更新 page_sizes | `None` |
+| `_push_undo` | 保存结构操作前快照 | `None` |
+| `_clear_undo` | 清空撤销栈 | `None` |
+| `_update_undo_btn` | 根据栈是否为空启用/禁用 Undo | `None` |
+| `_undo` | 恢复最近一次结构操作快照 | `None` |
+| `_merge_row` | 把当前行并入上一行 | `None` |
+| `_delete_block` | 删除整行，更新页大小并清理空页 | `None` |
+| `_merge_page` | 把当前页并入上一页 | `None` |
+| `_split_page` | 在当前行前插入分页 | `None` |
+| `_on_block_edited` | 把编辑框内容写回 Block，重建 tex，防抖预览 | `None` |
+| `_current_body` | 按 page_sizes 拼出完整 LaTeX 正文（不含模板头尾） | `str` |
+| `_rebuild_tex` | 用 blocks 重建 `doc["tex_source"]` | `None` |
+| `_get_db` | 懒加载并返回 SQLite 笔记库连接 | `sqlite3.Connection` |
+| `closeEvent` | 关 DB、等识别线程、等预览线程 | `None` |
+| `on_import` | 选图、排序、清空旧结果、自动识别 | `None` |
+| `_load_pixmaps` | 读图转 QPixmap，坏图放空占位 | `None` |
+| `on_add_images` | 追加图片；Local 后台识别，AI 同步识别 | `None` |
+| `on_reorder_images` | 打开页排序对话框 | `None` |
+| `_apply_page_order` | 按新顺序重排 blocks/page_sizes/labels | `None` |
+| `on_view_image` | 打开原图查看器 | `None` |
+| `_engine_mode` | 读取 Engine 下拉框 | `str`：`auto/local/ai` |
+| `on_recognize` | 按 Engine 分派本地/AI/Auto | `None` |
+| `on_run` | 启动本地识别 | `None` |
+| `_start_local_recognition` | 创建 worker、连信号、禁用界面、启动线程 | `None` |
+| `_on_local_succeeded` | 本地识别成功：合并/追加 Document，刷新 UI | `None` |
+| `_on_local_failed` | 本地识别失败：追加模式回滚，弹错误框 | `None` |
+| `_on_local_finished` | 识别结束：清 worker、恢复界面、join | `None` |
+| `on_ai_recognize` | AI 识别入口：检查 key、逐张识别、合并 doc | `None` |
+| `_ai_recognize_paths` | 逐张预处理→VLM→Blocks→Document | `list[dict] | None` |
+| `_update_result_title` | 更新“几行/几个公式/几张图” | `None` |
+| `on_preview` | 重建 tex 并打开一次性编译预览 | `None` |
+| `on_export_tex` | 重建 tex 并导出 `.tex` | `None` |
+| `on_export_pdf` | 重建 tex、写 tex、编译 PDF | `None` |
+| `on_save_note` | 把当前正文追加到已有/新建笔记 | `None` |
+| `on_show_notes` | 打开笔记窗口 | `None` |
+
+## A.5 `gui/preview_pane.py`
+
+| 函数/方法 | 作用 | 返回 |
+|---|---|---|
+| `_Signals` | 定义完成/失败信号 | 无普通方法 |
+| `_CompileTask.__init__` | 保存 generation/tex/输出目录/宽度/信号 | `None` |
+| `_CompileTask.run` | 后台 tex→PDF→PNG，发 done/failed | `None` |
+| `PreviewPane.__init__` | 初始化预览状态、定时器、信号、UI | `None` |
+| `_build_ui` | 构建标题、状态、缩放按钮、滚动区 | `None` |
+| `clear` | 清空预览和状态 | `None` |
+| `schedule` | 300ms 防抖后编译 | `None` |
+| `compile_now` | 立即编译，不等防抖 | `None` |
+| `shutdown` | 停止定时器并等待线程池 | `None` |
+| `_compile_latest` | 启动后台编译任务，处理 busy/pending | `None` |
+| `_clean_old_dirs` | 删除旧 `live_*` 目录 | `None` |
+| `_on_done` | 接收结果，丢弃旧 generation，刷新页面 | `None` |
+| `_on_failed` | 显示最新一次编译错误 | `None` |
+| `_clear_pages` | 清空页面控件 | `None` |
+| `_target_width` | 计算逻辑显示宽度 | `int` |
+| `_dpr` | 获取屏幕缩放比 | `float` |
+| `_target_pixel_width` | 计算物理像素宽 | `int` |
+| `_render_pages` | 把页面 PNG 显示到 QLabel | `None` |
+| `_sharpen` | 按新宽度重新渲染清晰版 | `None` |
+| `_set_zoom` | 设置 0.6~3.0 缩放并重绘 | `None` |
+| `resizeEvent` | 窗口尺寸变化后延迟重绘 | `None` |
+| `_open_large` | 调用主窗口打开大预览 | `None` |
+
+## A.6 GUI 辅助文件
+
+| 函数/方法 | 作用 | 返回 |
+|---|---|---|
+| `style.apply_theme(app)` | 应用 Fusion 风格和 QSS 主题 | `None` |
+| `image_view.ImageDialog.__init__` | 初始化图片查看器 | `None` |
+| `ImageDialog._show_index` | 切换当前图片并重绘 | `None` |
+| `ImageDialog._step` | 上一张/下一张 | `None` |
+| `ImageDialog._set_scale` | 设置缩放比例 | `None` |
+| `ImageDialog._fit_to_window` | 适应窗口大小 | `None` |
+| `ImageDialog._render` | 按 DPR 缩放并显示图片 | `None` |
+| `show_image_dialog` | 创建并执行图片查看弹窗 | `None` |
+| `order_dialog.OrderDialog.__init__` | 初始化页排序对话框 | `None` |
+| `OrderDialog._renumber` | 拖动后重排显示编号 | `None` |
+| `OrderDialog._move` | 上移/下移选中项 | `None` |
+| `OrderDialog._reset` | 恢复按文件名顺序 | `None` |
+| `OrderDialog.order` | 返回新顺序对应的原索引列表 | `list[int]` |
+| `notes_dialog.NotesDialog.__init__` | 初始化笔记列表/按钮 | `None` |
+| `NotesDialog._refresh` | 重新读取笔记并刷新列表 | `None` |
+| `NotesDialog._selected` | 返回当前选中的笔记 | `tuple | None` |
+| `NotesDialog._new` | 新建笔记 | `None` |
+| `NotesDialog._preview` | 编译预览选中笔记 | `None` |
+| `NotesDialog._delete` | 确认后删除选中笔记 | `None` |
+| `torch_preload` | 无函数；import 时提前加载 torch | 无 |
+
+---
+
+## A.7 一句话总结
+
+> 这份文档按文件、按函数给出“作用 + 返回”，前面是逐行逻辑，后面是速查表；复习时先看总表定位，再回到对应 Part 看细节。
