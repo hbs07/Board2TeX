@@ -140,7 +140,6 @@ pip install -r requirements.txt
 python main.py example/test_local.png data/exports  # local demo
 python main.py <board_photo> <output_dir>           # your own photo
 python -m gui.main_window                           # desktop GUI
-python -m pytest -q                                 # 46 fast tests
 \end{verbatim}
 
 The source ZIP includes \path{example/test_local.png} for a quick local run,
@@ -151,10 +150,9 @@ machine the files are also under
 An API key can be requested at\newline
 \url{https://hpc.westlake.edu.cn/\#/ai-campus}. Python 3.12 is required; PDF
 export needs xelatex (TeX Live or MiKTeX), and live preview uses pdftoppm.
-Without a key, Auto falls back to the local pipeline. The \texttt{pytest} command
-runs in the full repository, not in the submitted ZIP; the ZIP contains
-runtime code plus the three demo images. The same instructions are included
-in the source ZIP.
+Without a key, Auto falls back to the local pipeline. The ZIP contains runtime
+code plus the three demo images. The same instructions are included in the
+source ZIP.
 
 \section{Engineering Challenges and Testing}
 

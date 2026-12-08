@@ -123,7 +123,6 @@ pip install -r requirements.txt
 python main.py example/test_local.png data/exports  # 本地演示
 python main.py <board_photo> <output_dir>           # 自己的照片
 python -m gui.main_window                           # 图形界面
-python -m pytest -q                                 # 46 个快速测试
 \end{verbatim}
 
 源码压缩包内包含 \path{example/test_local.png}，用于快速测试本地识别；
@@ -133,8 +132,8 @@ python -m pytest -q                                 # 46 个快速测试
 学校 API key 可在\newline
 \url{https://hpc.westlake.edu.cn/\#/ai-campus} 获取。需要 Python 3.12；
 导出 PDF 需要 xelatex（TeX Live 或 MiKTeX），实时预览还需要 pdftoppm；
-未设置 key 时 Auto 自动回退本地链路。\texttt{pytest} 命令在完整仓库中运行，
-不适用于提交 ZIP；ZIP 只含运行代码和三张演示图。源码压缩包内也有同样说明。
+未设置 key 时 Auto 自动回退本地链路。ZIP 只含运行代码和三张演示图。
+源码压缩包内也有同样说明。
 
 \section{工程难点与测试}
 
