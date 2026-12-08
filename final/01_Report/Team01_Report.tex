@@ -148,11 +148,15 @@ optional AI path: import them in the GUI and choose AI (or Auto). On the demo
 machine the files are also under
 \texttt{D:\textbackslash{}Board2TeX\textbackslash{}example\textbackslash{}}.
 An API key can be requested at\newline
-\url{https://hpc.westlake.edu.cn/\#/ai-campus}. Python 3.12 is required; PDF
-export needs xelatex (TeX Live or MiKTeX), and live preview uses pdftoppm.
-Without a key, Auto falls back to the local pipeline. The ZIP contains runtime
-code plus the three demo images. The same instructions are included in the
-source ZIP.
+\url{https://hpc.westlake.edu.cn/\#/ai-campus}. For AI, set
+\texttt{B2T\_VLM\_API\_KEY} (required); \texttt{B2T\_VLM\_BASE\_URL} and
+\texttt{B2T\_VLM\_MODEL} default to the school endpoint and \texttt{Qwen}.
+Alternatively put these values in \path{vlm.local.json}. Local OCR needs no
+key (default \texttt{en\_PP-OCRv5\_mobile\_rec}; override with
+\texttt{B2T\_OCR\_MODEL}). Python 3.12 is required; PDF export needs xelatex
+(TeX Live or MiKTeX), and live preview uses pdftoppm. Without a key, Auto falls
+back to the local pipeline. The ZIP contains runtime code plus the three demo
+images. The same instructions are included in the source ZIP.
 
 \section{Engineering Challenges and Testing}
 

@@ -125,15 +125,21 @@ python main.py <board_photo> <output_dir>           # 自己的照片
 python -m gui.main_window                           # 图形界面
 \end{verbatim}
 
+\begin{sloppypar}
 源码压缩包内包含 \path{example/test_local.png}，用于快速测试本地识别；
 \path{example/test_ai1.jpg} 和 \path{example/test_ai2.jpg} 用于 AI 识别，
 在 GUI 中导入后选择 AI（或 Auto）即可。演示机上这些文件也位于
 \path{D:/Board2TeX/example}（Windows 反斜杠路径等价）。
 学校 API key 可在\newline
-\url{https://hpc.westlake.edu.cn/\#/ai-campus} 获取。需要 Python 3.12；
-导出 PDF 需要 xelatex（TeX Live 或 MiKTeX），实时预览还需要 pdftoppm；
-未设置 key 时 Auto 自动回退本地链路。ZIP 只含运行代码和三张演示图。
-源码压缩包内也有同样说明。
+\url{https://hpc.westlake.edu.cn/\#/ai-campus} 获取。AI 模式需设置
+\texttt{B2T\_VLM\_API\_KEY}（必需）；\texttt{B2T\_VLM\_BASE\_URL} 和
+\texttt{B2T\_VLM\_MODEL} 默认使用学校接口与 \texttt{Qwen}。也可在项目根目录
+创建 \path{vlm.local.json}。本地识别无需 key（默认
+\texttt{en\_PP-OCRv5\_mobile\_rec}，可用 \texttt{B2T\_OCR\_MODEL} 覆盖）。
+需要 Python 3.12；导出 PDF 需要 xelatex（TeX Live 或 MiKTeX），实时预览
+还需要 pdftoppm；未设置 key 时 Auto 自动回退本地链路。ZIP 只含运行代码和
+三张演示图。源码压缩包内也有同样说明。
+\end{sloppypar}
 
 \section{工程难点与测试}
 
