@@ -1,9 +1,9 @@
 # 报告材料（10%，**不超过 2 页**）
 
-> 提交：**12 月 14 日**。导出 PDF，命名 `TeamXX_Report.pdf`（XX = 队号）。
-> 当前已生成英文版 `TeamXX_Report.tex` / `TeamXX_Report.pdf`（2 页）
-> 和中文阅读版 `TeamXX_Report_zh.tex` / `TeamXX_Report_zh.pdf`（2 页）。
-> 提交前把 `TeamXX` 换成实际队号并重新编译。
+> 提交：**12 月 14 日**。导出 PDF，命名 `Team01_Report.pdf`（XX = 队号）。
+> 当前已生成英文版 `Team01_Report.tex` / `Team01_Report.pdf`（2 页）
+> 和中文阅读版 `Team01_Report_zh.tex` / `Team01_Report_zh.pdf`（2 页）。
+> 队号已统一为 `Team01`。
 >
 > 评分点：Overview & Objectives 2 + Architecture & Design 2 +
 > Key Code Modules 4 + Instructions for Running 2 = **10**。

@@ -5,7 +5,7 @@
     python tools/make_code_zip.py [输出路径]
 
 默认产物:
-    final/02_Source_Code/TeamXX_Source_Code.zip
+    final/02_Source_Code/Team01_Source_Code.zip
 
 课程要求（Team Project Criteria）:
     "Only need to submit the core code, no dataset, results..."
@@ -24,7 +24,7 @@ import zipfile
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DEFAULT_OUT = os.path.join(ROOT, "final", "02_Source_Code",
-                           "TeamXX_Source_Code.zip")
+                           "Team01_Source_Code.zip")
 
 # 核心代码目录（不含 tests/tools/assets/docs）
 INCLUDE_DIRS = ["preprocess", "layout", "recog", "compose", "gui",
@@ -80,7 +80,8 @@ PDF export needs xelatex (TeX Live / MiKTeX); live preview also uses pdftoppm
 ## Notes
 
 - Per course requirement, this package contains core code only:
-  no datasets, test images, results, tests or documentation.
+  no evaluation datasets, results, tests or documentation. The three small
+  demo images under `example/` are included so the run instructions work.
 - For submission readability, inline comments and module/class docstrings are
   removed; each function keeps a one-line docstring describing its purpose.
 - The GUI toolbar has an Engine selector: Auto / Local / AI.

@@ -1,13 +1,13 @@
 # 02_Source_Code（核心代码，40%）
 
 > 课程要求：**“Only need to submit the core code, no dataset, results...”**
-> 提交：**12 月 14 日**；文件名为 `TeamXX_Source_Code.zip`（把 XX 换成实际队号）。
+> 提交：**12 月 14 日**；文件名为 `Team01_Source_Code.zip`。
 
 ## 生成
 
 ```powershell
 python tools/make_code_zip.py
-# 产物：final/02_Source_Code/TeamXX_Source_Code.zip
+# 产物：final/02_Source_Code/Team01_Source_Code.zip
 ```
 
 ## 包含
@@ -23,6 +23,9 @@ python tools/make_code_zip.py
 - `assets/`（其它样例图片/评估集）、`data/`（运行结果）
 - `docs/`、`final/`、`tests/`、`tools/`
 - 虚拟环境、`__pycache__`、数据库、`vlm.local.json`（密钥）
+
+> 测试命令 `python -m pytest -q` 只在完整仓库中可运行，不适用于提交 ZIP；
+> ZIP 只含运行代码和三张演示图，不包含评估数据集。
 
 ## 解压后验证
 
@@ -59,6 +62,6 @@ python -m gui.main_window                            # 图形界面
 
 ## 提交前
 
-- [ ] 把 `TeamXX` 改成实际队号
+- [x] 队号已统一为 `Team01`
 - [ ] 确认 zip 内没有密钥、没有 data/assets
 - [ ] 解压到干净目录，按 `README.md` 跑一遍

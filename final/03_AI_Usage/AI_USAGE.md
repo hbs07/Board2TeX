@@ -1,7 +1,7 @@
 # AI Usage Report — Board2TeX
 
 - **Course**: ICSP Track A · Fall 2026 · Team Project
-- **Team**: TeamXX（提交前把 XX 换成实际队号）
+- **Team**: Team01
 - **Project**: Board2TeX — whiteboard photo → compilable LaTeX
 - **Members**: 胡秉善（A，组长）、郭佳欣（B）、陶谱州（C）、李若宸（D）
 - **Date**: 2026-12-14
@@ -30,10 +30,11 @@ No AI-generated code was merged without members completing, reviewing and runnin
 | Tool / model | Where | Purpose |
 |---|---|---|
 | OpenCode AI coding agent (Westlake-hosted Qwen / GLM / DeepSeek) | Development | Draft skeleton/integration/documentation frameworks; review suggestions |
+| OpenAI Codex | Presentation preparation | Assisted A's English slides, speech editing, merging the four section decks, and content/consistency checks |
 | Westlake HPC `Qwen` (vision, OpenAI-compatible `/chat/completions`) | Runtime (optional) | Whole-board → per-line LaTeX JSON for handwriting / two-column photos |
 
-No other AI services were used. Runtime API credentials are stored locally in
-`vlm.local.json` (git-ignored) or environment variables, never in the repository.
+These were the only AI services used. Runtime API credentials are stored locally
+in `vlm.local.json` (git-ignored) or environment variables, never in the repository.
 
 ---
 
@@ -44,7 +45,8 @@ No other AI services were used. Runtime API credentials are stored locally in
 | Module skeletons (signatures, type hints, docstrings, placeholders) | Generated from the lead's design | Lead reviewed, completed and ran imports before handing to owners |
 | Integration code (`main.py`, `preprocess/pipeline.py`, `gui/exporter.py`) | Drafted the framework from the confirmed design | Lead completed, verified line by line and ran end-to-end |
 | **`gui/main_window.py`** | **Most of the implementation is AI-generated** (window layout, widget wiring, state transitions, local worker/signals); the lead specified behavior and requested changes | Lead reviewed the generated code, connected it to the real pipeline, fixed Qt/threading and close-order issues, and ran the GUI end-to-end |
-| Documentation, slides, speech drafts | Assisted framework drafting | Team edited, completed and approved |
+| Documentation, slides, speech drafts | Assisted framework drafting; Codex helped draft A's English slides, edit the speech, merge four decks and check consistency | Team edited, completed and approved |
+| Presentation materials (A's slides, speech, final deck merge) | Codex-assisted drafting/merging/language polishing | A reviewed the content; team approved the final deck |
 | Runtime AI recognition (`recog/vlm.py`) | API call + JSON-parsing framework drafted | Members completed the parsing logic and tested on real photos; output editable; Engine can switch back to local |
 
 ### What members did themselves

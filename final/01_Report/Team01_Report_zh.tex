@@ -1,0 +1,177 @@
+\documentclass[UTF8,10pt]{ctexart}
+\usepackage[a4paper,margin=1.85cm]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{enumitem}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning}
+\usepackage[hidelinks]{hyperref}
+\usepackage{xcolor}
+\usepackage{titlesec}
+
+\titleformat{\section}{\normalfont\large\bfseries}{\thesection}{0.6em}{}
+\titlespacing*{\section}{0pt}{6pt plus 1pt}{3pt}
+\setlist[itemize]{leftmargin=1.15em,itemsep=1pt,topsep=2pt,parsep=0pt}
+\setlength{\parindent}{2em}
+\setlength{\parskip}{3pt}
+\pagestyle{empty}
+
+\begin{document}
+
+\begin{center}
+{\Large\bfseries Board2TeX:从板书照片到可编译 LaTeX}\\[3pt]
+{\small Team01 \quad 胡秉善（A）\quad 郭佳欣（B）\quad 陶谱州（C）\quad 李若宸（D）}\\[1pt]
+{\footnotesize ICSP Track A · 2026 秋季 · 团队项目 \quad \url{https://github.com/hbs07/Board2TeX}}
+\end{center}
+
+\vspace{-6pt}
+
+\section{项目概述与目标}
+
+板书照片是课堂记录的主要载体，但难以检索、复用和归档；把数学内容手动转写成
+LaTeX 既慢又容易出错。\textbf{Board2TeX} 把一张或多张板书照片转成可编辑的
+LaTeX 文档并编译为 PDF，并保留人工校对环节。
+
+第一版的范围很明确：单列板书、英文文字与公式混排、印刷体或书写工整的内容；
+手写或双栏照片可选用视觉大模型链路。主要贡献包括：
+（i）模块化流水线与三个冻结数据结构；
+（ii）本地与 AI 两条识别链路共用同一个文档模型；
+（iii）实时编译预览与结构编辑（行/页合并、删除整行、任意分页、撤销）；
+（iv）笔记库与一个小型评估框架。
+
+\section{系统架构与设计}
+
+\begin{center}
+\begin{tikzpicture}[
+  node distance=3.2mm,
+  every node/.style={font=\scriptsize},
+  box/.style={draw, rounded corners=2pt, fill=blue!6, minimum height=7mm,
+              minimum width=19mm, align=center},
+  arr/.style={-{Latex[length=1.5mm]}, thick}
+]
+\node[box] (pre) {预处理\\\texttt{pre}};
+\node[box, right=of pre] (lay) {版面\\\texttt{regions}};
+\node[box, right=of lay] (rec) {识别\\\texttt{blocks}};
+\node[box, right=of rec] (com) {合成\\\texttt{doc}};
+\node[box, right=of com] (gui) {GUI / 导出\\\texttt{tex, pdf}};
+\draw[arr] (pre) -- (lay);
+\draw[arr] (lay) -- (rec);
+\draw[arr] (rec) -- (com);
+\draw[arr] (com) -- (gui);
+\node[left=2mm of pre, font=\scriptsize] {照片};
+\end{tikzpicture}
+\end{center}
+
+流水线对外只暴露三个冻结结构。\textbf{Region} 表示裁剪出的一行，包含
+\texttt{bbox}、\texttt{type}（\texttt{text}/\texttt{formula}）、\texttt{order}、
+\texttt{image} 和 \texttt{confidence}。\textbf{Block} 在此基础上增加识别得到的
+\texttt{content} 与 \texttt{latex}。\textbf{Document} 包含有序的 Block 列表与最终
+\texttt{tex\_source}。冻结这些字段，使各模块可以独立替换，也便于用测试守住接口。
+
+识别有两条可互换的链路：本地链路用 PaddleOCR 识别文字行、pix2tex 识别公式行；
+AI 链路把预处理后的图片交给视觉语言模型，解析逐行 LaTeX JSON。
+两者都产出相同的 \texttt{Block} 列表，因此编辑、预览、导出和笔记完全复用。
+该设计保证演示可以完全离线，同时把手写支持作为可选项。
+
+\begin{center}
+\small
+\begin{tabular}{@{}p{2.3cm}p{7.6cm}p{5.6cm}@{}}
+\toprule
+模块 & 职责 & 关键技术 \\
+\midrule
+\texttt{preprocess} & 读图、缩放、增强、二值化、裁剪 & 兼容中文路径、CLAHE、Otsu \\
+\texttt{layout} & 切行、判断文字/公式 & 投影、碎片合并、四特征 \\
+\texttt{recog} & OCR / 公式 / 可选 VLM & PaddleOCR、pix2tex、JSON 解析 \\
+\texttt{compose} & Block $\rightarrow$ LaTeX 正文 & 排序、分段、分页 \\
+\texttt{gui} & 编辑、预览、导出、结构操作 & PyQt5、后台编译、DPR \\
+\texttt{vault} & 笔记库 & SQLite、用 \verb|\newpage| 追加 \\
+\texttt{eval} & 指标与报告 & CER、公式匹配、可用率 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\section{关键代码模块与实现}
+
+\textbf{图像入口与版面。}读图使用 \texttt{np.fromfile} + \texttt{cv2.imdecode}，
+因此中文文件名也能读；长边限制为 1600 像素。增强依次做灰度、CLAHE、Otsu
+二值化和基于投影的裁剪。版面模块先把极性统一为“字=白”，再用水平投影切行
+（带最小行高），并合并 $\sum_{k}$ 这类被切开的下标碎片。行类型由四个特征判断：
+墨迹占比、紧凑度、字高差异和面积离群；在 15 行标注样例上调到 15/15 正确。
+
+\textbf{识别与合成。}文字行由 PaddleOCR 识别（兼容 3.x/2.x 返回结构），
+再用字符级转义表处理 LaTeX 特殊符号；公式行由 pix2tex 识别，只做清洗
+（去掉 \verb|\left/\right|、压缩空白）。两者不能混用：对公式转义会破坏语法。
+\texttt{build\_body} 按 \texttt{order} 排序，公式包在 \verb|$$...$$| 中，
+合并续行，在句末标点或大写开头处另起一段，并跳过空 Block。
+多张照片之间用 \verb|\newpage| 连接。
+
+\textbf{应用层。}PyQt5 界面为每个 Block 渲染一个可编辑输入框；改动立即写回，
+导出前统一重建 tex，因此 PDF 一定反映校对后的内容。实时预览在后台线程用
+pdflatex 编译（0.6 秒，xelatex 约 3.2 秒），带 300 毫秒防抖，并按屏幕
+设备像素比渲染页面。结构操作会同步更新页大小数组：行上移/下移、删除整行、
+两行合并、两页合并、任意行前分页；撤销栈可回退最近一次合并/分页/删除。笔记存于 SQLite，
+可新建并多次追加。工具栏的 \textbf{Engine} 下拉框（Auto/Local/AI）在每次识别前选择链路。
+
+\textbf{模块化。}代码分为七个包，只暴露少量对外函数。
+\texttt{MainWindow}、\texttt{PreviewPane}、\texttt{NotesDialog} 等类分别负责
+状态、预览和对话框；算法模块保持无状态、便于单元测试。契约测试校验每个冻结字段。
+
+\section{运行说明}
+
+\begin{verbatim}
+pip install -r requirements.txt
+python main.py example/test_local.png data/exports  # 本地演示
+python main.py <board_photo> <output_dir>           # 自己的照片
+python -m gui.main_window                           # 图形界面
+python -m pytest -q                                 # 46 个快速测试
+\end{verbatim}
+
+源码压缩包内包含 \path{example/test_local.png}，用于快速测试本地识别；
+\path{example/test_ai1.jpg} 和 \path{example/test_ai2.jpg} 用于 AI 识别，
+在 GUI 中导入后选择 AI（或 Auto）即可。演示机上这些文件也位于
+\path{D:/Board2TeX/example}（Windows 反斜杠路径等价）。
+学校 API key 可在\newline
+\url{https://hpc.westlake.edu.cn/\#/ai-campus} 获取。需要 Python 3.12；
+导出 PDF 需要 xelatex（TeX Live 或 MiKTeX），实时预览还需要 pdftoppm；
+未设置 key 时 Auto 自动回退本地链路。\texttt{pytest} 命令在完整仓库中运行，
+不适用于提交 ZIP；ZIP 只含运行代码和三张演示图。源码压缩包内也有同样说明。
+
+\section{工程难点与测试}
+
+四个问题影响了实现。第一，Windows 上的 OpenCV 无法用 \texttt{imread} 读取
+中文文件名；改用 \texttt{imdecode} 读取字节流后，才消除“文件不存在”的误导性报错。
+第二，在 Windows 上先加载 PyQt5 再加载 torch 会触发 \texttt{c10.dll} 初始化失败；
+一个小型预加载模块固定了安全的导入顺序。第三，预览必须按屏幕设备像素比渲染，
+并隐藏外部 LaTeX 工具的控制台窗口，否则文字发虚且每次编辑都会闪黑框。
+第四，最初的本地链路按单列设计：真实双栏手写板书的整宽投影永远切不出栏间空白，
+只得到 1 个 Region 和整段乱码（OCR 置信度 0.61）。为此增加可选的视觉模型链路。
+本地模型预热后更快，但第一次要加载 PaddleOCR mobile（约 8 MB）和 pix2tex
+公式模型（冷启动约 1 分钟），所以识别放到后台线程，窗口不会假死。
+AI 还要逐页上传并远程推理（11 行板书约 10 秒），因此用 Engine 下拉框
+让用户按“速度 / 手写支持”取舍。
+
+质量由 46 个快速测试（冻结接口契约、验收标准、指标与解析测试、代码归属覆盖）
+和 2 个真实模型端到端慢速测试守护。每个源码文件都有主讲人与一位不同的互审人。
+
+\section{结果与局限}
+
+\begin{center}
+\small
+\begin{tabular}{@{}lc@{}}
+\toprule
+指标（合成集：4 张板书，15 行） & 结果 \\
+\midrule
+行数完全正确 & 100\% \\
+行分类正确 & 100\% \\
+文字 CER（越低越好） & 0.0\% \\
+公式完全匹配 & 50\% \\
+公式相似度（1$-$CER） & $\sim$70\% \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+上表验证的是算法链路，而不是真实手机照片。已知局限：双栏和手写板书依赖视觉模型；
+自动检测屏幕、四角透视矫正、反光处理与中文板书属于后续工作；
+正文中的行内公式仍无法自动还原，公式识别在歧义符号上仍需人工修正。
+
+\end{document}

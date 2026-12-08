@@ -11,18 +11,21 @@
 
 ---
 
-## 官方目录结构（TeamXX = 队号，提交前替换）
+> **实际提交目录**：仓库根目录 `Team01_Board2TeX/`，只含下面四份材料。
+> `final/` 保留为工作底稿，不直接整体上传。
+
+## 官方目录结构
 
 ```
-TeamXX_Board2TeX/
+Team01_Board2TeX/
 ├── 01_Report/
-│   └── TeamXX_Report.pdf          # ≤ 2 页
+│   └── Team01_Report.pdf          # ≤ 2 页
 ├── 02_Source_Code/
-│   └── TeamXX_Source_Code.zip     # 仅核心代码，无 dataset/results
+│   └── Team01_Source_Code.zip     # 仅核心代码，无 dataset/results
 ├── 03_AI_Usage/
 │   └── AI_USAGE.md
 └── 04_Presentation/
-    └── TeamXX_Presentation.pptx
+    └── Team01_Presentation.pptx
 ```
 
 本仓库的 `final/` 对应上述结构：
@@ -31,20 +34,21 @@ TeamXX_Board2TeX/
 final/
 ├── README.md
 ├── 01_Report/
-│   ├── TeamXX_Report.tex            # 英文 LaTeX 源文件
-│   ├── TeamXX_Report.pdf            # 英文 PDF（≤2 页）
-│   ├── TeamXX_Report_zh.tex         # 中文 LaTeX 源文件
-│   ├── TeamXX_Report_zh.pdf         # 中文 PDF（≤2 页）
+│   ├── Team01_Report.tex            # 英文 LaTeX 源文件
+│   ├── Team01_Report.pdf            # 英文 PDF（≤2 页）
+│   ├── Team01_Report_zh.tex         # 中文 LaTeX 源文件
+│   ├── Team01_Report_zh.pdf         # 中文 PDF（≤2 页）
 │   ├── README.md                    # 报告材料说明
 │   └── 最终报告大纲.md               # 结构与素材
 ├── 02_Source_Code/
 │   ├── README.md                  # 打包范围与验收
-│   └── TeamXX_Source_Code.zip     # 由 tools/make_code_zip.py 生成（gitignore）
+│   └── Team01_Source_Code.zip     # 由 tools/make_code_zip.py 生成（gitignore）
 ├── 03_AI_Usage/
 │   ├── AI_USAGE.md                # 英文版（提交用）
 │   └── AI_USAGE.zh.md             # 中文阅读版
 └── 04_Presentation/
-    └── 12分钟答辩大纲.md           # 转成 TeamXX_Presentation.pptx
+    ├── Team01_Presentation.pptx     # 最终合并版（提交用）
+    └── 12分钟答辩大纲.md           # 答辩结构与逐页内容
 ```
 
 > 个人答辩代码清单在 `docs/03-report/member-guides/`（内部材料，不进提交包）。
@@ -85,12 +89,12 @@ final/
 
 ## 提交前检查清单
 
-- [ ] **12/13**：`TeamXX_Presentation.pptx` 按时提交（逾期不收）
-- [ ] **12/14**：`TeamXX_Report.pdf`（≤2 页）提交
-- [ ] **12/14**：`TeamXX_Source_Code.zip` 提交（仅核心代码）
+- [ ] **12/13**：`Team01_Presentation.pptx` 按时提交（逾期不收）
+- [ ] **12/14**：`Team01_Report.pdf`（≤2 页）提交
+- [ ] **12/14**：`Team01_Source_Code.zip` 提交（仅核心代码）
 - [ ] **12/14**：`AI_USAGE.md` 提交
 - [ ] `AI_USAGE.md` 必须包含：AI 工具与用途、**AI 生成/辅助代码的估算比例**、**每个主要模块的 AI 使用细节**
-- [ ] 队号 `XX` 已全部替换
+- [x] 队号已全部替换为 `Team01`
 - [ ] 代码 zip 解压后按包内 `README.md` 能跑
 - [ ] 报告写清架构、关键模块、运行方式（对应 10 分表）
 - [ ] 每位成员都能讲自己模块的代码（TA 可能点名提问）
@@ -108,7 +112,7 @@ final/
 ## 生成命令
 
 ```powershell
-python tools/make_code_zip.py        # final/02_Source_Code/TeamXX_Source_Code.zip
+python tools/make_code_zip.py        # final/02_Source_Code/Team01_Source_Code.zip
 python tools/check_code_ownership.py # 每个 .py 都有主讲+互审
 python -m pytest -q                  # 46 passed
 ```
