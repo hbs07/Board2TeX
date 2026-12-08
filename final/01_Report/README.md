@@ -1,6 +1,6 @@
 # 报告材料（10%，**不超过 2 页**）
 
-> 提交：**12 月 14 日**。导出 PDF，命名 `Team01_Report.pdf`（XX = 队号）。
+> 提交：**12 月 14 日**。导出 PDF，命名 `Team01_Report.pdf`。
 > 当前已生成英文版 `Team01_Report.tex` / `Team01_Report.pdf`（2 页）
 > 和中文阅读版 `Team01_Report_zh.tex` / `Team01_Report_zh.pdf`（2 页）。
 > 队号已统一为 `Team01`。
