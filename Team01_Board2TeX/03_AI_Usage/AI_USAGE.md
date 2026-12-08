@@ -13,9 +13,11 @@
 
 AI was used in two clearly separated ways:
 
-1. **Development assistance** — an AI coding agent helped draft the frameworks for the project skeleton,
-   integration code and documentation under the team's direction; members completed
-   the implementations, wrote the algorithms, debugged, wrote tests and made all technical decisions.
+1. **Development and presentation assistance** — an AI coding agent helped draft the frameworks
+   for the project skeleton, integration code and documentation under the team's direction;
+   Codex also helped draft A's English slides, edit the speech and merge the four section decks.
+   Members completed the implementations, wrote the algorithms, debugged, wrote tests and made
+   all technical decisions.
 2. **Runtime feature** — the application optionally calls a vision-language model
    (Westlake HPC, OpenAI-compatible API) to transcribe handwritten/two-column boards.
    This is a product feature, not code generation; its output is editable and the
